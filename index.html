@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Radar Enterprise V6 - Optimized</title>
+<title>Radar Enterprise — تجربة بطاقة واحدة</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.tailwindcss.com"></script>
@@ -316,9 +316,181 @@ canvas {
     }
 }
 
+
+/* تحسين بصري آمن للواجهة والبطاقات؛ لا يغيّر تخزين البيانات أو استعلاماتها. */
+:root { --bg:#eef2f7; --panel:#10243a; --accent:#4da3ff; --gold:#e4b64d; --green:#16845b; }
+body { color:#1f2937; background:linear-gradient(180deg,#edf2f8,#f8fafc); }
+header { box-shadow:0 5px 22px rgba(16,36,58,.18); }
+main { align-items:flex-start; }
+.console-box { box-shadow:0 10px 28px rgba(16,36,58,.16); }
+.console-box select,.console-box input,.console-box textarea { background:#fff !important; color:#243b53 !important; border-color:#cbd5e1 !important; }
+.card { border:1px solid #dce4ed; border-right-width:8px; border-radius:18px; padding:28px; box-shadow:0 10px 30px rgba(22,41,66,.08); transition:transform .2s ease,box-shadow .2s ease; }
+.card:hover { transform:translateY(-2px); box-shadow:0 16px 38px rgba(22,41,66,.13); }
+.desc-box { background:#f4f7fb !important; border:1px solid #e1e8f0 !important; color:#26384a; line-height:1.9; }
+.stat-item { background:#f8fafc !important; border-color:#e0e7ef !important; color:#243b53; }
+.stat-label { color:#486581 !important; font-weight:700; }
+.radar-score-line { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:12px 0 6px; }
+.radar-score-insight { display:inline-flex; align-items:center; padding:6px 10px; border:1px solid color-mix(in srgb,var(--score-color) 32%,white); border-radius:999px; background:color-mix(in srgb,var(--score-color) 10%,white); color:var(--score-color); font-size:.78rem; font-weight:700; }
+.radar-score-track { height:11px; margin:7px 0 16px; overflow:hidden; border:1px solid #d6dee8; border-radius:999px; background:#e8edf3; }
+.radar-description { margin:14px 0; border:1px solid #dbe4ee; border-radius:10px; background:#f8fafc; }
+.radar-description summary { padding:10px 13px; cursor:pointer; color:#29445f; font-weight:700; }
+.radar-description[open] .desc-box { margin:0; border:0 !important; border-radius:0 0 10px 10px; }
+.radar-source-link { display:inline-flex; margin:4px 0 10px; padding:7px 12px; border-radius:8px; background:#eaf2fb; color:#1d4e89; font-size:.8rem; font-weight:700; text-decoration:none; }
+.radar-source-link:hover { background:#d9e9f8; }
+.smart-tools { margin-top:18px; padding:15px; border:1px solid #d9e3ee; border-radius:14px; background:linear-gradient(145deg,#f8fbff,#edf4fb); }
+.smart-tools h3 { margin:0 0 6px; color:#173b5e; font-size:1rem; }
+.smart-tools p { margin:0 0 12px; color:#52677d; font-size:.75rem; line-height:1.7; }
+.smart-tools label { color:#405a73; }
+.smart-tools input,.smart-tools select { margin-bottom:10px; background:#fff !important; color:#243b53 !important; border-color:#cbd5e1 !important; }
+.smart-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.smart-actions button { min-height:40px; border:0; border-radius:8px; padding:8px; cursor:pointer; font-weight:700; }
+.smart-apply { background:#176b52; color:#fff; }
+.smart-reset { background:#e5edf5; color:#25415e; }
+.smart-summary { width:100%; padding:18px; border:1px solid #cfe0ef; border-radius:16px; background:linear-gradient(135deg,#f5faff,#fff); box-shadow:0 8px 22px rgba(22,41,66,.07); color:#20364b; }
+.smart-summary h3 { margin:0 0 12px; color:#173b5e; }
+.smart-summary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.smart-metric { padding:11px; border:1px solid #e0e8f0; border-radius:10px; background:#fff; }
+.smart-metric strong { display:block; color:#176b52; font-size:1.15rem; }
+.smart-metric span { color:#52677d; font-size:.75rem; }
+.smart-advice { margin-top:12px; padding:10px 12px; border-right:4px solid #e4b64d; border-radius:8px; background:#fff9e8; line-height:1.8; }
+#idea-workshop-modal { display:none; position:fixed; inset:0; z-index:100003; align-items:center; justify-content:center; padding:14px; background:rgba(8,20,34,.72); }
+.idea-workshop-panel { width:min(900px,100%); max-height:94vh; max-height:94dvh; overflow-y:auto; overscroll-behavior:contain; border:1px solid #d6e1eb; border-radius:18px; background:#f7f9fc; color:#20364b; box-shadow:0 24px 70px rgba(0,0,0,.28); }
+.idea-workshop-head { position:static; top:auto; z-index:auto; display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding:20px 22px 16px; border-bottom:1px solid #e1e8ef; background:#fff; }
+.idea-workshop-head h2 { margin:0 0 5px; color:#173b5e; font-size:1.2rem; }
+.idea-workshop-head p { margin:0; color:#61758a; font-size:.82rem; line-height:1.7; }
+.idea-workshop-close { flex:0 0 auto; width:38px; height:38px; border:0; border-radius:10px; background:#edf2f7; color:#29445f; cursor:pointer; font-size:1.2rem; }
+.idea-workshop-body { padding:18px 22px 22px; }
+.idea-workshop-context { margin-bottom:14px; padding:12px 14px; border-right:4px solid #2b806a; border-radius:10px; background:#eaf5f1; }
+.idea-workshop-context strong { display:block; color:#174f42; font-size:1rem; }
+.idea-workshop-context span { display:block; margin-top:3px; color:#4e6e66; font-size:.78rem; }
+.idea-angles { margin-bottom:13px; }
+.idea-angles h3 { margin:0 0 8px; color:#284967; font-size:.9rem; }
+.idea-angle-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.idea-angle { padding:11px; text-align:right; border:1px solid #dce5ed; border-radius:10px; background:#fff; color:#29445f; cursor:pointer; font-family:'Cairo',sans-serif; }
+.idea-angle strong { display:block; margin-bottom:4px; color:#176b52; font-size:.8rem; }
+.idea-angle span { display:block; color:#60758a; font-size:.72rem; line-height:1.6; }
+.idea-workshop-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.idea-workshop-card { padding:14px; border:1px solid #dce5ed; border-radius:12px; background:#fff; }
+.idea-workshop-card h3 { margin:0 0 5px; color:#254b6d; font-size:.94rem; }
+.idea-workshop-card p { min-height:48px; margin:0 0 9px; color:#5a7086; font-size:.78rem; line-height:1.7; }
+.idea-workshop-card textarea { min-height:88px; margin:0; resize:vertical; border-color:#d4dee8; background:#fbfdff; color:#26384a; font-size:.87rem; line-height:1.7; }
+.idea-workshop-steps { margin-top:14px; padding:14px; border:1px solid #e8ddbd; border-radius:12px; background:#fffaf0; }
+.idea-workshop-steps h3 { margin:0 0 8px; color:#71561b; font-size:.92rem; }
+.idea-workshop-steps ol { margin:0; padding-right:20px; color:#5d512f; font-size:.81rem; line-height:1.9; }
+.idea-workshop-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.idea-workshop-actions button { min-height:42px; padding:9px 14px; border:0; border-radius:9px; cursor:pointer; font-family:'Cairo',sans-serif; font-weight:700; }
+.idea-copy-btn { background:#176b52; color:#fff; }
+.idea-download-btn { background:#e8eef5; color:#274766; }
+.idea-draft-note { flex:1 1 100%; margin:2px 0 0; color:#718197; font-size:.72rem; line-height:1.7; }
+@media (max-width:650px) { #idea-workshop-modal { align-items:flex-start; padding:8px; } .idea-workshop-panel { max-height:96vh; max-height:96dvh; border-radius:14px; } .idea-workshop-head { padding:15px; } .idea-workshop-body { padding:13px; } .idea-angle-grid { grid-template-columns:1fr; } .idea-workshop-grid { grid-template-columns:1fr; gap:9px; } .idea-workshop-card p { min-height:0; } .idea-workshop-card textarea { min-height:74px; } .idea-workshop-actions { display:grid; grid-template-columns:1fr 1fr; } .idea-workshop-actions button { padding:8px; } }
+@media (max-width:900px) { .smart-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:520px) { .smart-summary { padding:13px; } .smart-summary-grid { gap:7px; } .smart-metric { padding:8px; } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; } }
+
+/* تحسين بصري تجاري محدود: يترك شريط العنوان والمنطق كما هما. */
+body { background:#f3f6fa; color:#24364a; }
+main { gap:22px; padding-top:24px; }
+.console-box { background:#fff; border:1px solid #dce5ee; border-radius:16px; box-shadow:0 8px 25px rgba(25,45,67,.07); }
+.console-box label { color:#405a73; }
+.console-box select,.console-box input,.console-box textarea { background:#fff !important; color:#243b53 !important; border-color:#d0dbe6 !important; border-radius:9px; }
+.execute-btn { border-radius:10px; box-shadow:0 5px 14px rgba(16,50,75,.12); }
+.radar-card { display:grid; grid-template-columns:minmax(0,1fr) 92px; align-items:stretch; gap:0; overflow:hidden; padding:0; border:1px solid #dce5ee; border-right:6px solid var(--score-color); border-radius:16px; background:#fff; box-shadow:0 8px 24px rgba(24,46,68,.07); transition:transform .18s ease,box-shadow .18s ease; }
+@keyframes radarCardFeedIn {
+  from { opacity:0; transform:perspective(900px) translateY(62px) rotateX(1deg) scale(.90); filter:blur(.5px); }
+  to { opacity:1; transform:perspective(900px) translateY(0) rotateX(0) scale(1); filter:blur(0); }
+}
+@keyframes radarScoreRise { from { height:0; } to { height:var(--score-fill,0%); } }
+.radar-card.radar-card-enter:not(.radar-card-visible) { opacity:0; transform:translateY(12px) scale(.99); }
+.radar-card.radar-card-enter.radar-card-visible { animation:radarCardFeedIn .62s cubic-bezier(.2,.72,.25,1) both; animation-delay:var(--card-enter-delay,0ms); transform-origin:50% 0; }
+.radar-card.radar-card-visible .radar-vertical-track > span { animation:radarScoreRise .42s cubic-bezier(.2,.7,.2,1) .08s both; }
+@media(prefers-reduced-motion:reduce) { .radar-card.radar-card-enter { opacity:1 !important; transform:none !important; filter:none !important; animation:none !important; } .radar-card.radar-card-visible .radar-vertical-track > span { animation:none !important; } }
+.radar-card:hover { transform:translateY(-2px); box-shadow:0 14px 32px rgba(24,46,68,.11); }
+.radar-card-content { min-width:0; padding:clamp(17px,2.4vw,28px); }
+.radar-card-content h2 { color:#18344d; line-height:1.45; overflow-wrap:anywhere; }
+.radar-card-content > div[style*="display:flex"] { flex-wrap:wrap; align-items:center; }
+.radar-card-content button { border-radius:9px !important; transition:filter .15s,transform .15s; }
+.radar-card-content button:hover { filter:brightness(1.06); transform:translateY(-1px); }
+.radar-card-content button[onclick^="showAnalysis"] { color:#fff !important; }
+.radar-score-rail { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-width:0; padding:16px 10px; border-right:1px solid #e1e8ef; background:linear-gradient(180deg,#f8fafc,#eef3f7); text-align:center; }
+.radar-rail-label { color:#65788b; font-size:.72rem; font-weight:700; }
+.radar-vertical-track { display:flex; align-items:flex-end; width:16px; height:124px; overflow:hidden; border:1px solid #d6e0e9; border-radius:999px; background:#e3eaf0; box-shadow:inset 0 1px 3px rgba(18,42,65,.08); }
+.radar-vertical-track span { display:block; width:100%; min-height:0; border-radius:999px; background:linear-gradient(180deg,color-mix(in srgb,var(--score-color) 72%,white),var(--score-color)); box-shadow:0 0 12px color-mix(in srgb,var(--score-color) 22%,transparent); transition:height .7s cubic-bezier(.2,.7,.2,1); }
+.radar-rail-score { color:#20384f; font-size:1.25rem; line-height:1; font-weight:800; }
+.radar-rail-score small { margin-right:1px; color:#64798d; font-size:.72rem; }
+.radar-rail-status { display:flex; align-items:center; justify-content:center; gap:5px; color:#52697e; font-size:.62rem; line-height:1.5; }
+.radar-rail-status i { flex:0 0 8px; width:8px; height:8px; border-radius:50%; background:var(--score-color); box-shadow:0 0 0 3px color-mix(in srgb,var(--score-color) 13%,white); }
+.radar-card[data-score-state="unrated"] .radar-rail-status { color:#64748b; }
+.radar-card[data-score-state="unrated"] .radar-rail-score { color:#64748b; }
+.radar-not-scored { color:#64748b; font-size:1.1rem; }
+.radar-description,.desc-box { border-radius:11px; }
+.stat-item { border-color:#e1e8ef; border-radius:10px; }
+.radar-source-link { border-radius:8px; }
+.loaded-scope-note { width:100%; padding:10px 14px; border:1px solid #d7e5f0; border-radius:10px; background:#f4f8fc; color:#526b82; font-size:.78rem; line-height:1.7; }
+.paging-footer { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; width:100%; min-height:52px; padding:12px; color:#536a80; font-size:.84rem; text-align:center; }
+.paging-footer button { padding:8px 14px; border:0; border-radius:8px; background:#245f7c; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.single-card-scroll-hint { width:100%; margin:12px auto 18px; padding:9px 13px; border:1px solid #dce5ee; border-radius:10px; background:#fff; color:#526b82; font-size:.76rem; line-height:1.7; text-align:center; }
+.radar-card-stage { position:relative; width:100%; }
+.radar-card-stage.is-transitioning { overflow:visible; will-change:height; }
+.radar-card-stage.is-transitioning > .radar-card-leaving-up, .radar-card-stage.is-transitioning > .radar-card-leaving-down, .radar-card-stage.is-transitioning > .radar-card-growing-from-bottom, .radar-card-stage.is-transitioning > .radar-card-growing-from-top { will-change:transform,opacity; }
+.radar-card-stage.is-transitioning > .radar-card { position:absolute; inset:0 auto auto 0; width:100%; margin:0; }
+.radar-card-stage.is-transitioning > .radar-card-leaving-up { z-index:1; animation:radarCardShrinkUp .34s cubic-bezier(.25,.8,.25,1) both; }
+.radar-card-stage.is-transitioning > .radar-card-leaving-down { z-index:1; animation:radarCardShrinkDown .34s cubic-bezier(.25,.8,.25,1) both; }
+.radar-card-stage.is-transitioning > .radar-card-growing-from-bottom { z-index:2; animation:radarCardGrowFromBottom .50s cubic-bezier(.2,.76,.25,1) both; }
+.radar-card-stage.is-transitioning > .radar-card-growing-from-top { z-index:2; animation:radarCardGrowFromTop .50s cubic-bezier(.2,.76,.25,1) both; }
+@keyframes radarCardShrinkUp { to { opacity:0; transform:translateY(-38px) scale(.78); } }
+@keyframes radarCardShrinkDown { to { opacity:0; transform:translateY(38px) scale(.78); } }
+@keyframes radarCardGrowFromBottom { from { opacity:0; transform:translateY(145px) scale(.58); } 76% { opacity:1; transform:translateY(-3px) scale(1.012); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes radarCardGrowFromTop { from { opacity:0; transform:translateY(-145px) scale(.58); } 76% { opacity:1; transform:translateY(3px) scale(1.012); } to { opacity:1; transform:translateY(0) scale(1); } }
+.radar-color-guide { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 15px; width:100%; padding:10px 13px; border:1px solid #dce5ee; border-radius:11px; background:#fff; color:#425a70; font-size:.76rem; line-height:1.7; }
+.radar-color-guide strong { color:#20384f; }
+.radar-color-guide span { display:inline-flex; align-items:center; gap:6px; }
+.guide-dot { display:inline-block; width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 3px color-mix(in srgb,currentColor 12%,white); }
+.guide-strong { color:#16845b; background:#16845b; }
+.guide-review { color:#b7791f; background:#b7791f; }
+.guide-study { color:#c2413b; background:#c2413b; }
+.guide-unrated { color:#8795a5; background:#8795a5; }
+.radar-score-rail { border-right:2px solid #d3dee8; background:linear-gradient(180deg,#f5f8fb,#e9f0f5); }
+.radar-rail-label { color:#405a73; font-weight:800; }
+@media(max-width:520px) { .radar-color-guide { justify-content:flex-start; gap:5px 12px; font-size:.7rem; } }
+@media(prefers-reduced-motion:reduce) { .radar-card-stage.is-transitioning > .radar-card { animation:none !important; opacity:1; transform:none; filter:none; } }
+@media(max-width:900px) { .radar-card { grid-template-columns:minmax(0,1fr) 78px; } }
+@media(max-width:520px) { main { padding:11px; } .radar-card { grid-template-columns:minmax(0,1fr) 62px; border-right-width:4px; border-radius:12px; } .radar-card-content { padding:14px 12px; } .radar-card-content h2 { font-size:1.3rem !important; } .radar-score-rail { gap:8px; padding:12px 5px; } .radar-vertical-track { height:92px; width:12px; } .radar-rail-label { font-size:.64rem; } .radar-rail-score { font-size:1.05rem; } .radar-rail-status { font-size:.55rem; } .radar-card-content > div[style*="display:flex"] button { flex:1 1 100% !important; min-width:0 !important; } }
+
+
+/* تحسينات النسخة النهائية: مسافات أوضح، شريط جانبي أوسع، ودليل ألوان مربع. */
+.radar-card-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.radar-card {
+    border-right-width: 10px;
+}
+.radar-color-guide span {
+    min-height: 30px;
+    padding: 5px 9px;
+    border: 1px solid #dce5ee;
+    border-radius: 7px;
+    background: #f8fafc;
+}
+.guide-dot {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+}
+@media(max-width:520px) {
+    .radar-card-stage { gap: 18px; }
+    .radar-card { border-right-width: 7px; }
+    .radar-color-guide span { padding: 4px 7px; }
+    .guide-dot { flex-basis: 14px; width: 14px; height: 14px; }
+}
+
 </style>
 </head>
 <body>
+<div style="position:sticky; top:0; z-index:9998; padding:9px 14px; text-align:center; background:#fff3cd; color:#6b4e00; border-bottom:1px solid #f0d98a; font-weight:700; font-family:'Cairo',sans-serif;">نسخة تجربة منفصلة: استخدم التمرير العام للصفحة؛ تظهر البطاقات عند الاقتراب منها أثناء التمرير العام للصفحة — لا تعديل على قاعدة البيانات.</div>
 <div id="initial-interest-modal"
      style="display:none; position:fixed; inset:0;
             background:rgba(0,0,0,.88); z-index:100001;
@@ -417,6 +589,66 @@ canvas {
 
 <div id="modal-details" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"></div>
     </div>
+</div>
+<div id="idea-workshop-modal" role="dialog" aria-modal="true" aria-labelledby="idea-workshop-title" onclick="if(event.target===this)closeIdeaWorkshop()">
+    <section class="idea-workshop-panel">
+        <header class="idea-workshop-head">
+            <div>
+                <h2 id="idea-workshop-title">ورشة تطوير الفكرة</h2>
+                <p>حوّل الفرصة إلى أسئلة واضحة وتجربة صغيرة قابلة للتنفيذ.</p>
+            </div>
+            <button class="idea-workshop-close" type="button" aria-label="إغلاق الورشة" onclick="closeIdeaWorkshop()">×</button>
+        </header>
+        <div class="idea-workshop-body">
+            <div class="idea-workshop-context">
+                <strong id="idea-workshop-niche">—</strong>
+                <span id="idea-workshop-industry">—</span>
+            </div>
+            <section class="idea-angles" aria-label="مسارات مقترحة لتطوير الفكرة">
+                <h3>زوايا لتطوير الفكرة — اختر ما يناسبها</h3>
+                <div class="idea-angle-grid">
+                    <button class="idea-angle" type="button" onclick="applyIdeaAngle('segment')"><strong>شريحة أدق</strong><span>ابدأ بفئة عميلة محددة ومشكلة واضحة بدل استهداف الجميع.</span></button>
+                    <button class="idea-angle" type="button" onclick="applyIdeaAngle('complement')"><strong>قيمة مكملة</strong><span>اختبر خدمة أو ميزة تكمّل الحل إذا كانت تلائم حاجة العميل.</span></button>
+                    <button class="idea-angle" type="button" onclick="applyIdeaAngle('pilot')"><strong>تجربة أصغر</strong><span>قدّم نسخة أولية بسيطة لتتعلم قبل التوسع.</span></button>
+                </div>
+            </section>
+            <div class="idea-workshop-grid">
+                <article class="idea-workshop-card">
+                    <h3>1. العميل والمشكلة</h3>
+                    <p id="idea-guide-customer">من العميل الذي يحتاج هذه الفكرة؟ وما المشكلة التي يواجهها الآن؟</p>
+                    <textarea id="idea-input-customer" maxlength="1200" placeholder="دوّن الفئة المستهدفة والمشكلة التي تريد حلها..."></textarea>
+                </article>
+                <article class="idea-workshop-card">
+                    <h3>2. القيمة والتميّز</h3>
+                    <p id="idea-guide-value">ما النتيجة الملموسة التي سيحصل عليها العميل، ولماذا يختارك؟</p>
+                    <textarea id="idea-input-value" maxlength="1200" placeholder="ما الذي سيصبح أسهل أو أسرع أو أوفر للعميل؟"></textarea>
+                </article>
+                <article class="idea-workshop-card">
+                    <h3>3. أصغر تجربة</h3>
+                    <p id="idea-guide-test">ما أصغر نسخة يمكن تجربتها قبل بناء المشروع كاملًا؟</p>
+                    <textarea id="idea-input-test" maxlength="1200" placeholder="مثال: عينة، تجربة يدوية، صفحة تعريفية، أو نموذج أولي..."></textarea>
+                </article>
+                <article class="idea-workshop-card">
+                    <h3>4. علامة النجاح</h3>
+                    <p id="idea-guide-signal">ما السلوك الذي يثبت وجود طلب حقيقي، لا مجرد إعجاب بالفكرة؟</p>
+                    <textarea id="idea-input-signal" maxlength="1200" placeholder="ما الذي ستلاحظه أو تقيسه لتقرر الخطوة التالية؟"></textarea>
+                </article>
+            </div>
+            <div class="idea-workshop-steps">
+                <h3>مسار تحقق عملي مقترح</h3>
+                <ol>
+                    <li>تحدث مع أشخاص من الفئة المستهدفة واسألهم عن آخر مرة واجهوا فيها المشكلة، لا عن رأيهم النظري فقط.</li>
+                    <li>قدّم أصغر تجربة ممكنة للفكرة قبل الالتزام بتكاليف بناء كاملة.</li>
+                    <li>ابحث عن سلوك ملموس مثل تجربة فعلية أو طلب أو استعداد واضح للدفع، ثم قرر التعديل أو التوسع.</li>
+                </ol>
+            </div>
+            <div class="idea-workshop-actions">
+                <button class="idea-copy-btn" type="button" onclick="copyIdeaPlan()">نسخ مسودة التطوير</button>
+                <button class="idea-download-btn" type="button" onclick="downloadIdeaPlan()">تنزيل كملف نصي</button>
+                <p id="idea-workshop-status" class="idea-draft-note" role="status">الملاحظات مؤقتة في هذه الصفحة ولا تُرسل إلى قاعدة البيانات. انسخها أو نزّلها للاحتفاظ بها.</p>
+            </div>
+        </div>
+    </section>
 </div>
 <div id="login-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:9999; display:flex; align-items:center; justify-content:center; none-direction:column; padding:20px;">
     <div style="background:var(--panel); padding:40px; border-radius:15px; border:2px solid var(--gold); width:100%; max-width:400px; text-align:center;">
@@ -626,6 +858,36 @@ canvas {
 </div>
 <label>ـــــــــــــــــــــ</label>
             <button class="execute-btn" id="exec-btn">RUN ANALYSIS ></button>
+<section class="smart-tools" aria-labelledby="smart-tools-title">
+    <h3 id="smart-tools-title">تصفية وتحليل أذكى</h3>
+    <p>اجمع أكثر من شرط معًا، ثم اعرض ملخصًا إرشاديًا للفرص. هذه التصفية محلية على البيانات المحمّلة ولا تغيّر قاعدة البيانات.</p>
+    <label for="smart-search">بحث داخل النتائج</label>
+    <input id="smart-search" type="search" placeholder="اسم الفكرة أو القطاع أو الوصف" autocomplete="off">
+    <label for="smart-preset">عرض سريع</label>
+    <select id="smart-preset">
+        <option value="all">كل النتائج المطابقة</option>
+        <option value="high">تقييم مسجل 80 فأكثر</option>
+        <option value="review">تقييم يحتاج مراجعة 60–79</option>
+        <option value="low">تقييم أقل من 60</option>
+        <option value="incomplete">تقييمات أو بيانات ناقصة</option>
+        <option value="recent">أضيفت خلال آخر 30 يومًا</option>
+    </select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div><label for="smart-score-min">أقل تقييم</label><input id="smart-score-min" type="number" min="0" max="100" placeholder="0"></div>
+        <div><label for="smart-score-max">أعلى تقييم</label><input id="smart-score-max" type="number" min="0" max="100" placeholder="100"></div>
+    </div>
+    <label for="smart-sort">ترتيب النتائج</label>
+    <select id="smart-sort">
+        <option value="score-desc">الأعلى تقييمًا أولًا</option>
+        <option value="score-asc">الأقل تقييمًا أولًا</option>
+        <option value="newest">الأحدث إضافة</option>
+        <option value="oldest">الأقدم إضافة</option>
+    </select>
+    <div class="smart-actions">
+        <button class="smart-apply" type="button" onclick="applySmartFilters()">تطبيق الشروط</button>
+        <button class="smart-reset" type="button" onclick="resetSmartFilters()">مسح الشروط</button>
+    </div>
+</section>
 <div id="members-box" style="display:none; margin-top:20px;">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
     <label style="margin:0;">الأعضاء:</label>
@@ -645,6 +907,7 @@ canvas {
 
 <section id="entry-section" style="display:none; max-width:800px; margin:20px auto; padding:30px; background:var(--panel); border:2px solid var(--accent); border-radius:15px;">
     <h2 style="color:var(--gold); border-bottom:1px solid var(--accent); padding-bottom:10px; margin-bottom:25px;">? إضافة سجل جديد</h2>
+    <div style="margin:-12px 0 18px; padding:10px 12px; border:1px solid rgba(88,166,255,.35); border-radius:9px; background:rgba(88,166,255,.08); color:#dbeafe; line-height:1.7;">الأرقام التالية درجات تقديرية وليست مبالغ أو أعداداً: الدرجة الأعلى في السوق والنمو إيجابية، بينما الدرجة الأعلى في ضغط المنافسة سلبية.</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
         <div>
     <label>القطاع:</label>
@@ -708,8 +971,9 @@ canvas {
               placeholder="لتميز عنوان رئيسي او فرعى او تميز رقم بلون ذهبى بارز قم بكتابة الكلمة ثم حددها ثم الضغط على زر تميز عنوان "></textarea>
 </div>
 
- <div>
-<label>حجم السوق الحالي:</label>
+ <div style="grid-column:1/-1; padding:9px 12px; margin-top:8px; border-right:4px solid #58a6ff; background:rgba(88,166,255,.09); border-radius:8px; color:#dbeafe; font-weight:800;">١) مؤشرات السوق — الدرجة الأعلى تعني فرصة سوقية أقوى</div>
+<div>
+<label>تقدير جاذبية حجم السوق:</label>
 <select id="in-market">
     <option value="">اختر التقييم</option>
     <option value="5">5</option>
@@ -733,10 +997,10 @@ canvas {
     <option value="95">95</option>
     <option value="100">100</option>
 </select>
-
+<small style="display:block; margin-top:5px; color:#93a4b8; line-height:1.55;">درجة تقديرية وليست مبلغاً مالياً؛ الأعلى يعني سوقاً أكبر أو أكثر جاذبية بحسب المعلومات المتاحة.</small>
 </div>
 <div>
-<label>قوة الطلب الفعلى:</label>
+<label>قوة الطلب الفعلي:</label>
 <select id="in-market-2">
     <option value="">اختر التقييم</option>
     <option value="5">5</option>
@@ -760,13 +1024,14 @@ canvas {
     <option value="95">95</option>
     <option value="100">100</option>
 </select>
-
+<small style="display:block; margin-top:5px; color:#93a4b8; line-height:1.55;">قدّر مدى وجود مشترين أو اهتمام حقيقي؛ كلما اقتربت الدرجة من 100 كان دليل الطلب أقوى.</small>
 </div>
+<div style="grid-column:1/-1; padding:9px 12px; margin-top:8px; border-right:4px solid #f85149; background:rgba(248,81,73,.09); border-radius:8px; color:#fee2e2; font-weight:800;">٢) المنافسة — كلما ارتفع الضغط أو قوة المنافسين، انخفضت جاذبية الفرصة</div>
 <div>
-<label>شدة المنافسة:</label>
+<label>ضغط المنافسة التقديري:</label>
 <select id="in-comp">
-    <option value=""> اختر عدد المنافسين التقريبي</option>
-    <option value="0">لا يوجد منافسون</option>
+    <option value="">اختر درجة ضغط المنافسة</option>
+    <option value="0">ضغط منافسة معدوم أو شبه معدوم</option>
     <option value="5">5</option>
     <option value="10">10</option>
     <option value="15">15</option>
@@ -788,11 +1053,11 @@ canvas {
     <option value="95">95</option>
     <option value="100">100</option>
 </select>
-
+<small style="display:block; margin-top:5px; color:#fecaca; line-height:1.55;">هذا تقدير للضغط وليس عدد المنافسين. 0 يعني ضغطاً ضعيفاً أو معدوماً، و100 يعني ضغطاً شديداً؛ ارتفاعه عامل سلبي.</small>
 </div>
 
 <div>
-<label>قوة المنافسين:</label>
+<label>قوة المنافسين في السوق:</label>
 <select id="in-comp-2">
     <option value="">اختر قوة المنافسة</option>
     <option value="5">5</option>
@@ -816,10 +1081,11 @@ canvas {
     <option value="95">95</option>
     <option value="100">100</option>
 </select>
-
+<small style="display:block; margin-top:5px; color:#fecaca; line-height:1.55;">قيّم قدرة المنافسين على جذب العملاء ومواجهة فكرتك؛ 100 يعني منافسين أقوياء جداً، وهو عامل سلبي.</small>
 </div>
+<div style="grid-column:1/-1; padding:9px 12px; margin-top:8px; border-right:4px solid #238636; background:rgba(35,134,54,.10); border-radius:8px; color:#dcfce7; font-weight:800;">٣) مؤشرات النمو — الدرجة الأعلى تعني فرص نمو أقوى</div>
 <div>
-<label>اشارات النمو الحالية:</label>
+<label>قوة مؤشرات النمو الحالية:</label>
 <select id="in-growth">
     <option value="">اختر تقييم النمو</option>
     <option value="5">5</option>
@@ -843,11 +1109,11 @@ canvas {
     <option value="95">95</option>
     <option value="100">100</option>
 </select>
-
+<small style="display:block; margin-top:5px; color:#bbf7d0; line-height:1.55;">قيّم دلائل النمو الحالية؛ الدرجة الأعلى تعني مؤشرات أقوى.</small>
 </div>
 
 <div>
-<label>استمرار النمو المتوقع:</label>
+<label>احتمال استمرار النمو:</label>
 <select id="in-growth-2">
     <option value="">اختر الاستمرار المتوقع</option>
     <option value="5">5</option>
@@ -871,7 +1137,7 @@ canvas {
     <option value="95">95</option>
     <option value="100">100</option>
 </select>
-
+<small style="display:block; margin-top:5px; color:#bbf7d0; line-height:1.55;">قدّر فرصة استمرار الزيادة مستقبلاً؛ 100 تعني احتمالاً أعلى وفق المعلومات المتاحة.</small>
 </div>
         <div><label>رابط المصدر:</label><input type="text" id="in-url"></div>
 <div>
@@ -889,6 +1155,7 @@ canvas {
 <script>
 const SB_URL = 'https://pzekjtpiseplgbbhhzod.supabase.co';
 const SB_KEY = 'sb_publishable_dd_MRF-ea6L-lHcxbtfyUg_exFNdEow';
+window.METRIC_EXPLANATION_PREVIEW = true; // حماية: هذه النسخة للمعاينة فقط ولا تحفظ تغييرات في قاعدة البيانات.
 const _supabase = supabase.createClient(SB_URL, SB_KEY, {
   auth: {
     // 🟢 التعديل الجديد: يحفظ الجلسة في ذاكرة التبويب الحالي فقط
@@ -899,11 +1166,61 @@ const _supabase = supabase.createClient(SB_URL, SB_KEY, {
   }
 });
 let renderIndex = 0;
-const renderBatch = 1;
+let radarCardMotionDirection = 'down';
+let radarCardGestureLastAt = 0;
+let radarCardTouchStartY = null;
+let radarCardTouchStartedAt = 0;
+let shouldScrollNavigatedCard = false;
+let radarCardTransitioning = false;
+let radarCardTouchTarget = null;
+const renderBatch = 1; // بطاقة واحدة في DOM.
+let radarCardObserver = null;
+function observeNewRadarCards(container) {
+    const cards = container.querySelectorAll('.radar-card-enter:not([data-motion-ready])');
+    if (!cards.length) return;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+        cards.forEach(card => { card.classList.remove('radar-card-enter'); card.style.removeProperty('--card-enter-delay'); });
+        return;
+    }
+    const reveal = card => {
+        card.classList.remove('radar-card-visible');
+        void card.offsetWidth;
+        card.classList.add('radar-card-visible');
+    };
+    if (!('IntersectionObserver' in window)) {
+        cards.forEach(card => reveal(card));
+        return;
+    }
+    if (!radarCardObserver) {
+        radarCardObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                const card = entry.target;
+                if (entry.isIntersecting) {
+                    reveal(card);
+                } else {
+                    card.classList.remove('radar-card-visible');
+                    card.classList.add('radar-card-enter');
+                }
+            });
+        }, { root: null, rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+    }
+    cards.forEach((card, index) => {
+        card.dataset.motionReady = 'true';
+        card.style.setProperty('--card-enter-delay', `${(index % renderBatch) * 65}ms`);
+        radarCardObserver.observe(card);
+    });
+}
 
 let db = [], fullDataStore = [], cache = { google: null, supabase: null };
 let initialInterestCounts = {};
-let offset = 0, batchSize = 200;
+let smartModeActive = false;
+const ideaDrafts = new Map();
+let activeIdeaKey = null;
+let activeIdeaItem = null;
+let offset = 0, batchSize = 25;
+let hasMoreSupabase = false;
+let isLoadingSupabasePage = false;
 
 // --- تغيير حالة اللمبة ---
 function updateStatusToOnline() {
@@ -945,6 +1262,10 @@ document.getElementById('nav-back').style.display = 'none';
 
 // --- حفظ البيانات إلى Supabase ---
 async function saveToSupabase() {
+    if (window.METRIC_EXPLANATION_PREVIEW) {
+        alert('هذه نسخة معاينة فقط؛ لا يمكن حفظ التغييرات أو حذف البيانات منها.');
+        return;
+    }
     // 🔴 أضف قبل payload مباشرة
 const { data: userData } = await _supabase.auth.getUser();
 
@@ -1102,6 +1423,9 @@ async function fetchSupabaseBatch(
         .order('created_at', {
             ascending: false
         })
+        .order('id', {
+            ascending: false
+        })
         .range(start, start + limit - 1);
 
     if (error) {
@@ -1115,8 +1439,8 @@ async function fetchSupabaseBatch(
     return data || [];
 }
 
-async function loadInitialInterestCounts(items) {
-    initialInterestCounts = {};
+async function loadInitialInterestCounts(items, merge = false) {
+    if (!merge) initialInterestCounts = {};
 
     const ids = [
         ...new Set(
@@ -1171,22 +1495,20 @@ async function toggleDataSource(source) {
 
     try {
         if (source === 'supabase') {
-            let allData = [], start = 0, batch;
-            do {
-                batch = await fetchSupabaseBatch(
-                              start,
-                              batchSize,
-                             window.currentUserId || null
-                             );
+            offset = 0;
+            hasMoreSupabase = false;
+            isLoadingSupabasePage = false;
+            const firstBatch = await fetchSupabaseBatch(
+                offset,
+                batchSize,
+                window.currentUserId || null
+            );
+            db = cache.supabase = firstBatch.filter(i => i && i.Niche);
+            offset += firstBatch.length;
+            hasMoreSupabase = firstBatch.length === batchSize;
 
-                allData.push(...batch.filter(i => i && i.Niche));
-                start += batchSize;
-            } while (batch.length === batchSize);
-            db = cache.supabase = allData.reverse();
-
-await loadInitialInterestCounts(db);
-
-finishLoading();
+            await loadInitialInterestCounts(db);
+            finishLoading();
 
         } else {
             // رابط الـ Deployment اللي طلعلك من جوجل سكريبت
@@ -1212,6 +1534,94 @@ finishLoading();
     }
 }
 
+let supabasePageError = '';
+
+function updatePagingIndicators(message = '') {
+    const view = document.getElementById('main-view');
+    if (!view) return;
+    let note = view.querySelector('.loaded-scope-note');
+    if (!note) {
+        view.insertAdjacentHTML('afterbegin', '<div class="loaded-scope-note" role="note"></div>');
+        note = view.querySelector('.loaded-scope-note');
+    }
+    note.textContent = `المحمّل حتى الآن: ${db.length.toLocaleString('ar-EG')} فرصة. تظهر البطاقات ضمن الصفحة؛ استخدم شريط التمرير العام للوصول إليها. الفلاتر على السجلات المحمّلة.`;
+    view.querySelector('.paging-footer')?.remove();
+
+    const filtered = fullDataStore !== db;
+    const status = message || supabasePageError || (isLoadingSupabasePage
+        ? 'جارٍ تحميل الدفعة التالية…'
+        : (hasMoreSupabase
+            ? (filtered ? 'التنقل ضمن النتائج المحمّلة فقط؛ ألغِ الفلتر قبل تحميل دفعات إضافية.' : 'مرّر لأسفل عند نهاية البطاقة لعرض المزيد.')
+            : 'تم تحميل جميع الفرص المتاحة.'));
+    const action = (message || supabasePageError) && hasMoreSupabase
+        ? '<button type="button" onclick="supabasePageError=\'\';loadNextSupabasePage()">إعادة المحاولة</button>'
+        : '';
+    view.insertAdjacentHTML('beforeend', `<div class="paging-footer" role="status">${status}${action}</div>`);
+}
+
+async function loadNextSupabasePage() {
+    if (isLoadingSupabasePage || !hasMoreSupabase) return;
+    supabasePageError = '';
+    isLoadingSupabasePage = true;
+    let addedValidItems = false;
+    updatePagingIndicators();
+    try {
+        const batch = await fetchSupabaseBatch(
+            offset,
+            batchSize,
+            window.currentUserId || null
+        );
+        const validItems = batch.filter(item => item && item.Niche);
+        db.push(...validItems);
+        addedValidItems = validItems.length > 0;
+        cache.supabase = db;
+        offset += batch.length;
+        hasMoreSupabase = batch.length === batchSize;
+        await loadInitialInterestCounts(validItems, true);
+        setupFilters();
+        updateTodayCount();
+        if (fullDataStore === db) render();
+        else updatePagingIndicators();
+    } catch (error) {
+        console.error('Loading next opportunity page failed:', error);
+        supabasePageError = 'تعذر تحميل الدفعة التالية.';
+    } finally {
+        isLoadingSupabasePage = false;
+        updatePagingIndicators();
+        if (addedValidItems) requestAnimationFrame(checkOpportunityFeedEnd);
+    }
+}
+
+
+async function goToNextOpportunity() {
+    if (!Array.isArray(fullDataStore) || isLoadingSupabasePage || radarCardTransitioning) return;
+    radarCardMotionDirection = 'down';
+    if (renderIndex + 1 < fullDataStore.length) {
+        renderIndex += 1;
+        shouldScrollNavigatedCard = true;
+        render();
+        return;
+    }
+    if (fullDataStore === db && hasMoreSupabase) {
+        const previousLength = db.length;
+        await loadNextSupabasePage();
+        if (db.length > previousLength) {
+            fullDataStore = db;
+            renderIndex = previousLength;
+            shouldScrollNavigatedCard = true;
+            render();
+        }
+    }
+}
+
+function goToPreviousOpportunity() {
+    if (renderIndex <= 0 || radarCardTransitioning) return;
+    radarCardMotionDirection = 'up';
+    renderIndex -= 1;
+    shouldScrollNavigatedCard = true;
+    render();
+}
+
 // دالة مساعدة لتنظيف الكود
 function finishLoading() {
     updateStatusToOnline();
@@ -1224,9 +1634,11 @@ function setupFilters() {
     const clean = v => v? v.toString().trim():null;
     const fill = (id,key) => {
         const el = document.getElementById(id);
+        const selectedValue = el.value;
         el.innerHTML = '<option value="">-- اختر --</option>';
         const values = [...new Set(db.map(i=>clean(i[key])).filter(Boolean))].sort();
         values.forEach(v=> el.add(new Option(v,v)));
+        if (values.includes(selectedValue)) el.value = selectedValue;
     };
     fill('ind-filter','Industry');
     fill('month-filter','Month');
@@ -1245,6 +1657,7 @@ function filterSingle(columnName, selectId) {
         String(item[columnName] ?? '').trim() === String(value).trim()
     );
 
+    smartModeActive = false;
     renderIndex = 0;
 
     const view = document.getElementById('main-view');
@@ -1254,7 +1667,7 @@ function filterSingle(columnName, selectId) {
 }
 
 // --- تشغيل التحليل ---
-async function executeAnalysis(){
+function executeAnalysis(){
 
     const ind = document.getElementById('ind-filter').value;
     const mon = document.getElementById('month-filter').value;
@@ -1266,28 +1679,15 @@ async function executeAnalysis(){
         return;
     }
 
-    
-const { data, error } = await _supabase
-    .from('transactions')
-    .select('*')
+    fullDataStore = db.filter(item =>
+        item.visibility === 'public' &&
+        String(item.Industry ?? '').trim() === ind &&
+        String(item.Month ?? '').trim() === mon &&
+        String(item.Year ?? '').trim() === yr &&
+        String(item.DocType ?? '').trim() === doc
+    );
 
-    
-
-    .eq('Industry', ind)
-    .eq('Month', mon)
-    .eq('Year', yr)
-    .eq('DocType', doc)
-.eq('visibility', 'public')
-.order('created_at', { ascending:false });
-
-    if(error){
-        console.error(error);
-        alert("حدث خطأ أثناء جلب البيانات");
-        return;
-    }
-
-    fullDataStore = data || [];
-
+    smartModeActive = false;
     renderIndex = 0;
 
     const view = document.getElementById('main-view');
@@ -1295,79 +1695,223 @@ const { data, error } = await _supabase
 
     render();
 }
+// أدوات عرض آمنة: لا تغيّر البيانات المخزنة أو أي اتصال بقاعدة البيانات.
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function safeExternalUrl(value) {
+    try {
+        const url = new URL(String(value || "").trim(), window.location.href);
+        return ["http:", "https:"].includes(url.protocol) ? escapeHTML(url.href) : "";
+    } catch { return ""; }
+}
+
+// تصفية وتحليل محليان على البيانات التي جلبها التطبيق أصلًا؛ لا يرسلان أي طلب جديد لقاعدة البيانات.
+function normalizeSmartText(value) {
+    return String(value ?? '').normalize('NFKC').toLocaleLowerCase('ar')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').trim();
+}
+function smartScore(item) {
+    const n = Number(item?.Score);
+    return item?.Score !== null && item?.Score !== undefined && String(item.Score).trim() !== '' && Number.isFinite(n)
+        ? Math.max(0, Math.min(100, n)) : null;
+}
+function hasCompleteAssessment(item) {
+    const values = [item?.['Market Size'], item?.Market_Size_2, item?.Competition,
+        item?.Competition_2, item?.['Growth Potential'], item?.Growth_2];
+    return values.every(value => value !== null && value !== undefined && String(value).trim() !== '' && Number.isFinite(Number(value)));
+}
+function smartCreatedAt(item) {
+    const time = new Date(item?.created_at || item?.Date || item?.date || 0).getTime();
+    return Number.isFinite(time) ? time : 0;
+}
+function applySmartFilters() {
+    const needle = normalizeSmartText(document.getElementById('smart-search').value);
+    const preset = document.getElementById('smart-preset').value;
+    const minText = document.getElementById('smart-score-min').value.trim();
+    const maxText = document.getElementById('smart-score-max').value.trim();
+    const minScore = minText === '' ? null : Number(minText);
+    const maxScore = maxText === '' ? null : Number(maxText);
+    if ((minScore !== null && (!Number.isFinite(minScore) || minScore < 0 || minScore > 100)) ||
+        (maxScore !== null && (!Number.isFinite(maxScore) || maxScore < 0 || maxScore > 100)) ||
+        (minScore !== null && maxScore !== null && minScore > maxScore)) {
+        alert('تحقق من نطاق التقييم: يجب أن يكون بين 0 و100، وألا يتجاوز الحد الأدنى الحد الأعلى.');
+        return;
+    }
+
+    const selected = {
+        Industry: document.getElementById('ind-filter').value,
+        Month: document.getElementById('month-filter').value,
+        Year: document.getElementById('year-filter').value,
+        DocType: document.getElementById('doc-filter').value
+    };
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const sortMode = document.getElementById('smart-sort').value;
+
+    fullDataStore = db.filter(item => {
+        if (Object.entries(selected).some(([key, value]) => value && String(item[key] ?? '').trim() !== String(value).trim())) return false;
+        if (needle) {
+            const searchable = normalizeSmartText([item.Niche, item.Industry, item.Description, item.DocType, item.Month, item.Year, item.New].join(' '));
+            if (!searchable.includes(needle)) return false;
+        }
+        const score = smartScore(item);
+        if (minScore !== null && (score === null || score < minScore)) return false;
+        if (maxScore !== null && (score === null || score > maxScore)) return false;
+        if (preset === 'high' && (score === null || score < 80)) return false;
+        if (preset === 'review' && (score === null || score < 60 || score >= 80)) return false;
+        if (preset === 'low' && (score === null || score >= 60)) return false;
+        if (preset === 'incomplete' && hasCompleteAssessment(item)) return false;
+        if (preset === 'recent' && (smartCreatedAt(item) < cutoff || smartCreatedAt(item) === 0)) return false;
+        return true;
+    });
+
+    fullDataStore.sort((a, b) => {
+        if (sortMode === 'score-asc') return (smartScore(a) ?? 101) - (smartScore(b) ?? 101);
+        if (sortMode === 'newest') return smartCreatedAt(b) - smartCreatedAt(a);
+        if (sortMode === 'oldest') return smartCreatedAt(a) - smartCreatedAt(b);
+        return (smartScore(b) ?? -1) - (smartScore(a) ?? -1);
+    });
+
+    smartModeActive = true;
+    renderIndex = 0;
+    const view = document.getElementById('main-view');
+    view.innerHTML = '';
+    render();
+}
+function resetSmartFilters() {
+    ['smart-search','smart-score-min','smart-score-max'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('smart-preset').value = 'all';
+    document.getElementById('smart-sort').value = 'score-desc';
+    ['ind-filter','month-filter','year-filter','doc-filter'].forEach(id => { document.getElementById(id).value = ''; });
+    fullDataStore = db;
+    smartModeActive = true;
+    renderIndex = 0;
+    const view = document.getElementById('main-view');
+    view.innerHTML = '';
+    render();
+}
+function smartSummaryHTML(items) {
+    const scored = items.map(smartScore).filter(score => score !== null);
+    const average = scored.length ? scored.reduce((sum, score) => sum + score, 0) / scored.length : null;
+    const strong = scored.filter(score => score >= 80).length;
+    const incomplete = items.filter(item => !hasCompleteAssessment(item)).length;
+    const sectors = new Map();
+    items.forEach(item => {
+        const sector = String(item.Industry || 'غير محدد').trim() || 'غير محدد';
+        sectors.set(sector, (sectors.get(sector) || 0) + 1);
+    });
+    const topSector = [...sectors.entries()].sort((a,b) => b[1]-a[1])[0];
+    let advice = 'لا توجد نتائج ضمن الشروط الحالية. جرّب إزالة بعض الشروط أو توسيع نطاق التقييم.';
+    if (items.length) {
+        if (!scored.length) advice = 'لا توجد تقييمات رقمية مسجلة لهذه النتائج؛ أكمل التقييمات قبل ترتيب الفرص حسب الأولوية.';
+        else if (incomplete > 0) advice = `يوجد ${incomplete.toLocaleString('ar-EG')} سجلًا به تقييمات غير مكتملة؛ استكمل بيانات السوق والمنافسة والنمو قبل اتخاذ قرار.`;
+        else if (average >= 80) advice = 'متوسط التقييم المسجل مرتفع في هذه المجموعة. الخطوة التالية: تحقق عمليًا من العملاء والتكاليف والمنافسين قبل الاستثمار.';
+        else if (average >= 60) advice = 'النتائج متوسطة وفق التقييمات المسجلة. راجع افتراضات الطلب والمنافسة، ثم أعد ترتيب الأولويات.';
+        else advice = 'متوسط التقييم المسجل منخفض نسبيًا. راجع سبب انخفاض المؤشرات قبل تخصيص وقت أو ميزانية.';
+    }
+    return `<section class="smart-summary" aria-live="polite">
+        <h3>ملخص الفرص المطابقة — ${items.length.toLocaleString('ar-EG')} نتيجة</h3>
+        <div class="smart-summary-grid">
+            <div class="smart-metric"><strong>${average === null ? '—' : `${average.toFixed(1)}%`}</strong><span>متوسط التقييم المسجل (${scored.length.toLocaleString('ar-EG')} تقييم)</span></div>
+            <div class="smart-metric"><strong>${strong.toLocaleString('ar-EG')}</strong><span>تقييم 80% فأكثر</span></div>
+            <div class="smart-metric"><strong>${incomplete.toLocaleString('ar-EG')}</strong><span>تقييمات غير مكتملة</span></div>
+            <div class="smart-metric"><strong>${topSector ? escapeHTML(topSector[0]) : '—'}</strong><span>${topSector ? `القطاع الأكثر ظهورًا (${topSector[1].toLocaleString('ar-EG')})` : 'لا يوجد قطاع'}</span></div>
+        </div>
+        <div class="smart-advice"><strong>اقتراح متابعة:</strong> ${escapeHTML(advice)}<br><small>هذا ملخص وصفي يعتمد على البيانات والتقييمات المسجلة، وليس توقعًا مضمونًا للربح أو بديلًا عن دراسة السوق.</small></div>
+    </section>`;
+}
+
+function bindFeedScrollNavigation() {
+    // لا نعترض wheel أو touch: شريط تمرير الصفحة هو وسيلة التنقل الوحيدة.
+    // تحميل دفعات إضافية يتم عبر checkOpportunityFeedEnd عند الاقتراب من نهاية الصفحة.
+    if (window.radarFeedScrollBound) return;
+    window.radarFeedScrollBound = true;
+    window.addEventListener('scroll', () => requestAnimationFrame(checkOpportunityFeedEnd), { passive:true });
+}
+
 // --- عرض البيانات ---
 function render() {
     const view = document.getElementById('main-view');
 
+    if (smartModeActive && renderIndex === 0) view.innerHTML = smartSummaryHTML(fullDataStore || []);
+    // إعادة بناء قائمة البطاقات عند تغيّر الفلاتر أو البيانات، من دون بطاقة نشطة واحدة.
+    shouldScrollNavigatedCard = false;
+    radarCardTransitioning = false;
+    view.querySelector('.single-card-pager')?.remove();
+    view.querySelector('.single-card-scroll-hint')?.remove();
+    view.querySelector('.paging-footer')?.remove();
+    if (!view.querySelector('.loaded-scope-note')) {
+        view.insertAdjacentHTML('afterbegin', '<div class="loaded-scope-note" role="note"></div>');
+    }
+    if (!view.querySelector('.radar-color-guide')) {
+        view.querySelector('.loaded-scope-note')?.insertAdjacentHTML('afterend', `<div class="radar-color-guide" role="note" aria-label="دليل ألوان التقييم"><strong>دليل الألوان:</strong><span><i class="guide-dot guide-strong"></i> قوي: ٨٠٪ فأكثر</span><span><i class="guide-dot guide-review"></i> للمراجعة: ٦٠–٧٩٪</span><span><i class="guide-dot guide-study"></i> يحتاج دراسة: أقل من ٦٠٪</span><span><i class="guide-dot guide-unrated"></i> لم يُقيّم بعد</span></div>`);
+    }
+    updatePagingIndicators();
+
     // 🛑 1. حماية: إذا كانت البيانات فارغة أساساً
     if (!fullDataStore || !fullDataStore.length) {
-        view.innerHTML = '<div class="loading" style="text-align:center; padding:40px; color:var(--gold);">لا توجد نتائج للعرض</div>';
+        view.insertAdjacentHTML('beforeend', '<div class="loading" style="text-align:center; padding:40px; color:var(--gold);">لا توجد نتائج للعرض</div>');
+        updatePagingIndicators();
         return;
     }
 
-    // 🛑 2. حماية: إذا تم عرض كل البطاقات ووصلنا للنهاية، توقف فوراً
-    if (renderIndex >= fullDataStore.length) return;
-
-    // اقتطاع الـ 20 بطاقة التالية
-    const items = fullDataStore.slice(renderIndex, renderIndex + renderBatch);
+    // عرض كل البطاقات في تدفق الصفحة الطبيعي؛ لا يوجد تمرير داخل البطاقة.
+    const items = fullDataStore;
     if (!items.length) return;
 
-    const html = items.map(item => {
-        const score = parseFloat(item.Score || 0);
-        const color = score >= 80 ? '#238636' : (score >= 60 ? '#d29922' : '#f85149');
+    const html = items.map((item, batchIndex) => {
+        const rawScore = item.Score;
+        const hasScore = rawScore !== null && rawScore !== undefined &&
+            String(rawScore).trim() !== '' && Number.isFinite(parseFloat(String(rawScore).trim()));
+        const parsedScore = hasScore ? parseFloat(String(rawScore).trim()) : 0;
+        const score = hasScore ? Math.min(100, Math.max(0, parsedScore)) : 0;
+        const color = !hasScore ? '#8795a5' : (score >= 80 ? '#16845b' : (score >= 60 ? '#b7791f' : '#c2413b'));
+        const scoreState = !hasScore ? 'لم يُقيّم بعد' : (score >= 80 ? 'قوي' : (score >= 60 ? 'للمراجعة' : 'يحتاج دراسة'));
+        const rawDescription = String(item.Description || "");
+        const safeDescription = escapeHTML(rawDescription)
+            .replace(/\*\*(.*?)\*\*/g, '<span class="big-star">$1</span>')
+            .replace(/\n/g, '<br>');
+        const descriptionMarkup = rawDescription.length > 520
+            ? `<details class="radar-description"><summary>قراءة الوصف الكامل (${rawDescription.length.toLocaleString("ar-EG")} حرفًا)</summary><div class="desc-box">${safeDescription}</div></details>`
+            : `<div class="desc-box">${safeDescription || "لا يوجد وصف مسجل."}</div>`;
+        const sourceHref = safeExternalUrl(item.SourceURL);
+        const analysisPayload = encodeURIComponent(JSON.stringify(item)).replace(/'/g, "%27");
+        const encodedNiche = encodeURIComponent(String(item.Niche || 'هذه الفكرة')).replace(/'/g, "%27");
 
-        return `<div class="card" style="border-right-color:${color}">
+        return `<article class="card radar-card radar-card-enter" data-motion-direction="${radarCardMotionDirection}" data-score-state="${hasScore ? 'rated' : 'unrated'}" style="--score-color:${color}; --score-fill:${hasScore ? score : 0}%; border-right-color:${color}">
+            <div class="radar-card-content">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="color:var(--accent); font-weight:bold;">[ ${item.Industry || 'غير محدد'} ]</span>
+                <span style="color:var(--accent); font-weight:bold;">[ ${escapeHTML(item.Industry || 'غير محدد')} ]</span>
                 <div style="text-align:left;">
                     
                     <br>
-                    <small style="color:var(--gold); font-weight:bold;">${item.Month || ''}</small>
+                    <small style="color:var(--gold); font-weight:bold;">${escapeHTML(item.Month || '')}</small>
                 </div>
             </div>
 <h2 style="font-size:2rem; margin:15px 0;">
-    ${item.Niche || ''}
+    ${escapeHTML(item.Niche || '')}
 </h2>
 
 
-            <!-- الشريط المدرج (مقسم إلى 10 قطاعات) -->
-
-<span style="color:${color}; font-size:1.5rem; font-weight:bold;">${score}%</span>
-    <div style="background:#21262d; height:12px; border-radius:6px; overflow:hidden; border:1px solid #30363d;">
-        <div style="width: ${score}%; background: ${color}; height:100%; transition: width 1s;"></div>
-    </div>
-<!-- شريط متصل مع مسطرة ترقيم مئوية -->
-<div style="margin:20px 0;">
-    <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--gold); margin-bottom:5px; font-weight:bold;">
-        <span>0%</span>
-        <span>25%</span>
-        <span>50%</span>
-        <span>75%</span>
-        <span>100%</span>
-    </div>
-</div>
-            <div class="desc-box">
-                ${item.Description
-                    ? item.Description.replace(/\*\*(.*?)\*\*/g,'<span class="big-star">$1</span>').replace(/\n/g,'<br>')
-                    : ''}
-            </div>
+            ${descriptionMarkup}
 
             <div class="stats-grid">
-                <div class="stat-item"><span class="stat-label">حجم السوق 1</span>${item['Market Size'] || '-'}</div>
-                <div class="stat-item"><span class="stat-label">حجم السوق 2</span>${item['Market_Size_2'] || '-'}</div>
-                <div class="stat-item"><span class="stat-label">المنافسة 1</span>${item.Competition || '-'}</div>
-                <div class="stat-item"><span class="stat-label">المنافسة 2</span>${item['Competition_2'] || '-'}</div>
-                <div class="stat-item"><span class="stat-label">النمو 1</span>${item['Growth Potential'] || '-'}</div>
-                <div class="stat-item"><span class="stat-label">النمو 2</span>${item['Growth_2'] || '-'}</div>
+                <div class="stat-item"><span class="stat-label">درجة جاذبية حجم السوق</span>${escapeHTML(item['Market Size'] || '-')}</div>
+                <div class="stat-item"><span class="stat-label">درجة قوة الطلب الفعلي</span>${escapeHTML(item['Market_Size_2'] || '-')}</div>
+                <div class="stat-item"><span class="stat-label">درجة ضغط المنافسة التقديري</span>${escapeHTML(item.Competition || '-')}</div>
+                <div class="stat-item"><span class="stat-label">درجة قوة المنافسين</span>${escapeHTML(item['Competition_2'] || '-')}</div>
+                <div class="stat-item"><span class="stat-label">درجة مؤشرات النمو الحالية</span>${escapeHTML(item['Growth Potential'] || '-')}</div>
+                <div class="stat-item"><span class="stat-label">درجة احتمال استمرار النمو</span>${escapeHTML(item['Growth_2'] || '-')}</div>
             </div>
 
-            ${item.SourceURL
-                ? `<a href="${item.SourceURL}" target="_blank" style="padding:5px 10px; background:#f85149; color:white; border-radius:4px; font-size:0.7rem; font-weight:bold;">المصدر</a>`
+            ${sourceHref
+                ? `<a href="${sourceHref}" target="_blank" rel="noopener noreferrer" class="radar-source-link">فتح المصدر</a>`
                 : ''}
 <button type="button"
         onclick="openInitialInterestModal(
             ${Number(item.id)},
-            '${encodeURIComponent(item.Niche || 'هذه الفكرة')}'
+            '${encodedNiche}'
         )"
         style="padding:8px 12px;
                background:#d29922;
@@ -1381,12 +1925,20 @@ function render() {
 </button>
 
             <div style="display:flex; gap:8px; margin-top:15px; width:100%;">
-    <button onclick="showAnalysis('${encodeURIComponent(JSON.stringify(item))}')"
-            style="flex:2; background:var(--green); color:#991b1b; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
-        🔍 فحص المؤشرات
-    </button>
+	    <button onclick="showAnalysis('${analysisPayload}')"
+	            style="flex:2; background:var(--green); color:#991b1b; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
+	        🔍 فحص المؤشرات
+	    </button>
+	    <button type="button" onclick="openIdeaWorkshop('${analysisPayload}')"
+	            style="flex:2; background:#244d6d; color:#fff; border:1px solid #d9e5ef; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
+	        ✦ طوّر الفكرة
+	    </button>
 
-    ${window.isMember ? `
+	    ${window.isMember ? `
+        <button type="button" onclick="analyzeSingleOpportunity(${Number(item.id)}, this)"
+                style="flex:2; background:#3155a6; color:#fff; border:1px solid #6885ce; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
+            ✦ تحليل تجريبي بـ Gemini
+        </button>
         <button onclick="editItem(${item.id || item.ID})"
                 style="flex:1; background:#21262d; color:#b197fc; border:1px solid #30363d; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
             ✏️ تعديل
@@ -1450,11 +2002,43 @@ ${
     <span style="margin-right:5px;">
         ${initialInterestCounts[Number(item.id || item.ID)] || 0}
     </span>
-</div>`;
+</div>
+            </div>
+            <aside class="radar-score-rail" aria-label="${hasScore ? `التقييم المسجل ${score}%` : 'لم يُقيّم بعد'}">
+                <span class="radar-rail-label">الحالة والتقييم</span>
+                <div class="radar-vertical-track" ${hasScore ? `role="progressbar" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100" aria-label="التقييم المسجل ${score}%"` : 'role="img" aria-label="لا توجد درجة تقييم مسجلة"'}>
+                    <span style="height:${hasScore ? score : 0}%;"></span>
+                </div>
+                <strong class="radar-rail-score">${hasScore ? `${score}<small>%</small>` : '<span class="radar-not-scored">—</span>'}</strong>
+                <span class="radar-rail-status"><i aria-hidden="true"></i>${scoreState}</span>
+            </aside>
+        </article>`;
 
 }).join('');
-    view.insertAdjacentHTML('beforeend', html);
-    renderIndex += renderBatch; // زيادة العداد للدفعة التالية
+    const totalShown = fullDataStore.length;
+    const canFetchNext = fullDataStore === db && hasMoreSupabase;
+    const scrollHint = `<div class="single-card-scroll-hint" role="status">${totalShown.toLocaleString('ar-EG')} بطاقة محمّلة · استخدم شريط تمرير الصفحة للوصول إلى البطاقات التالية.${canFetchNext ? ' سيتم تحميل المزيد تلقائيًا عند الاقتراب من نهاية الصفحة.' : ''}</div>`;
+
+    // البطاقات تبقى داخل تدفق الصفحة؛ IntersectionObserver هو المسؤول عن ظهورها من العدم.
+    let stage = view.querySelector('.radar-card-stage');
+    if (!stage) {
+        stage = document.createElement('div');
+        stage.className = 'radar-card-stage';
+        const footerBeforeStage = view.querySelector('.paging-footer');
+        if (footerBeforeStage) view.insertBefore(stage, footerBeforeStage);
+        else view.appendChild(stage);
+    }
+    stage.classList.remove('is-transitioning');
+    stage.style.removeProperty('height');
+    stage.innerHTML = html;
+    bindFeedScrollNavigation();
+    observeNewRadarCards(stage);
+
+    const footer = view.querySelector('.paging-footer');
+    if (footer) footer.insertAdjacentHTML('beforebegin', scrollHint);
+    else view.insertAdjacentHTML('beforeend', scrollHint);
+    updatePagingIndicators();
+    requestAnimationFrame(checkOpportunityFeedEnd);
 }
 // --- تحديث التيكر ---
 function updateTickerWithNew() {
@@ -1469,6 +2053,7 @@ function updateTickerWithNew() {
 function switchToMode(mode) {
     const btnAll = document.getElementById('btn-mode-all');
     const btnToday = document.getElementById('btn-mode-today');
+    smartModeActive = false;
 
     if(mode==='today'){
         btnToday.style.background = 'var(--gold)';
@@ -1521,12 +2106,15 @@ return d.toISOString().split('T')[0] === today;
 
 }).length;
 
-document.getElementById("today-count").innerText = "عمليات اليوم: " + count;
+document.getElementById("today-count").innerText = "اليوم ضمن المحمّل: " + count;
 
 }
 
 // --- ربط زر التحليل ---
 document.getElementById('exec-btn').onclick = executeAnalysis;
+document.getElementById('smart-search').addEventListener('keydown', event => {
+    if (event.key === 'Enter') applySmartFilters();
+});
 
 // --- دالة تسجيل الدخول ---
 // --- دالة تسجيل الدخول (المعدلة لتعمل فوراً) ---
@@ -1843,6 +2431,7 @@ async function loadMembersList() {
 
 function filterByMember(userId) {
     fullDataStore = db.filter(item => item.user_id === userId);
+    smartModeActive = false;
     renderIndex = 0;
     const view = document.getElementById('main-view');
     view.innerHTML = '';
@@ -1872,22 +2461,22 @@ function showAnalysis(itemData) {
 // ✅ الكود المصحح (استبدل السطر أعلاه بهذا):
 document.getElementById('modal-details').innerHTML = `
     <div style="background:#d1d5db; padding:8px; border-radius:5px; border:1px solid #333;">
-        <small style="color:var(--accent)">حجم السوق 1</small><br>${item['Market Size'] || '-'}
+        <small style="color:var(--accent)">درجة جاذبية حجم السوق</small><br>${escapeHTML(item['Market Size'] || '-')}
     </div>
     <div style="background:#d1d5db; padding:8px; border-radius:5px; border:1px solid #333;">
-        <small style="color:var(--accent)">حجم السوق 2</small><br>${item['Market_Size_2'] || '-'}
+        <small style="color:var(--accent)">درجة قوة الطلب الفعلي</small><br>${escapeHTML(item['Market_Size_2'] || '-')}
     </div>
     <div style="background:#d1d5db; padding:8px; border-radius:5px; border:1px solid #333;">
-        <small style="color:#f85149">المنافسة 1</small><br>${item.Competition || '-'}
+        <small style="color:#f85149">درجة ضغط المنافسة التقديري</small><br>${escapeHTML(item.Competition || '-')}
     </div>
     <div style="background:#d1d5db; padding:8px; border-radius:5px; border:1px solid #333;">
-        <small style="color:#f85149">المنافسة 2</small><br>${item.Competition_2 || '-'}
+        <small style="color:#f85149">درجة قوة المنافسين</small><br>${escapeHTML(item.Competition_2 || '-')}
     </div>
     <div style="background:#d1d5db; padding:8px; border-radius:5px; border:1px solid #333;">
-        <small style="color:var(--green)">النمو 1</small><br>${item['Growth Potential'] || '-'}
+        <small style="color:var(--green)">درجة مؤشرات النمو الحالية</small><br>${escapeHTML(item['Growth Potential'] || '-')}
     </div>
     <div style="background:#d1d5db; padding:8px; border-radius:5px; border:1px solid #333;">
-        <small style="color:var(--green)">النمو 2</small><br>${item.Growth_2 || '-'}
+        <small style="color:var(--green)">درجة احتمال استمرار النمو</small><br>${escapeHTML(item.Growth_2 || '-')}
     </div>
 `;
 
@@ -1951,6 +2540,132 @@ document.getElementById('modal-details').innerHTML = `
 
     document.getElementById('analysis-modal').style.display = 'flex';
 }
+
+function ideaFieldValues() {
+    return {
+        customer: document.getElementById('idea-input-customer').value,
+        value: document.getElementById('idea-input-value').value,
+        test: document.getElementById('idea-input-test').value,
+        signal: document.getElementById('idea-input-signal').value
+    };
+}
+function updateIdeaDraft() {
+    if (activeIdeaKey) ideaDrafts.set(activeIdeaKey, ideaFieldValues());
+}
+function openIdeaWorkshop(encodedItem) {
+    try {
+        const item = JSON.parse(decodeURIComponent(encodedItem));
+        const niche = String(item.Niche || 'فكرة جديدة').trim();
+        const industry = String(item.Industry || 'قطاع غير محدد').trim();
+        activeIdeaItem = item;
+        activeIdeaKey = String(item.id ?? item.ID ?? `${industry}:${niche}`);
+        document.getElementById('idea-workshop-niche').textContent = niche;
+        document.getElementById('idea-workshop-industry').textContent = `القطاع: ${industry}`;
+        document.getElementById('idea-workshop-title').textContent = `ورشة تطوير: ${niche}`;
+        document.getElementById('idea-guide-customer').textContent = `لفكرة «${niche}»، من العميل الذي يواجه المشكلة؟ وما الذي يفعله لحلها الآن؟`;
+        document.getElementById('idea-guide-value').textContent = `ما النتيجة الملموسة التي تقدمها «${niche}»، وما الذي يجعلها أفضل من البديل الحالي؟`;
+        document.getElementById('idea-guide-test').textContent = `ما أصغر تجربة لـ«${niche}» يمكن تنفيذها في قطاع ${industry} قبل بناء المشروع كاملًا؟`;
+        document.getElementById('idea-guide-signal').textContent = 'ما التصرف الذي سيعد دليلًا على طلب حقيقي: تجربة، طلب، أو التزام واضح؟';
+
+        const draft = ideaDrafts.get(activeIdeaKey) || { customer:'', value:'', test:'', signal:'' };
+        document.getElementById('idea-input-customer').value = draft.customer || '';
+        document.getElementById('idea-input-value').value = draft.value || '';
+        document.getElementById('idea-input-test').value = draft.test || '';
+        document.getElementById('idea-input-signal').value = draft.signal || '';
+        document.getElementById('idea-workshop-status').textContent = 'الملاحظات مؤقتة في هذه الصفحة ولا تُرسل إلى قاعدة البيانات. انسخها أو نزّلها للاحتفاظ بها.';
+        const modal = document.getElementById('idea-workshop-modal');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        modal.querySelector('.idea-workshop-panel').scrollTop = 0;
+    } catch (error) {
+        console.error('[ورشة تطوير الفكرة] تعذر فتح المسودة:', error);
+        alert('تعذر فتح ورشة تطوير الفكرة لهذه البطاقة.');
+    }
+}
+function applyIdeaAngle(angle) {
+    if (!activeIdeaItem) return;
+    const niche = String(activeIdeaItem.Niche || 'الفكرة').trim();
+    const industry = String(activeIdeaItem.Industry || 'القطاع المستهدف').trim();
+    const suggestions = {
+        segment: {
+            field: 'idea-input-customer',
+            text: `اختبر شريحة واحدة داخل ${industry} قد تحتاج إلى «${niche}»، وحدد أين تجدها وما المشكلة التي تريد حلها لها.`
+        },
+        complement: {
+            field: 'idea-input-value',
+            text: `ابحث عما إذا كانت هناك خدمة أو ميزة مكملة لـ«${niche}» تزيد قيمة الحل للعميل؛ احتفظ بها فقط إذا أكد العملاء حاجتهم إليها.`
+        },
+        pilot: {
+            field: 'idea-input-test',
+            text: `صمم تجربة أولية صغيرة لـ«${niche}» مع عدد محدود من العملاء، واطلب خطوة فعلية مثل تجربة أو طلب بدل الاكتفاء بالرأي.`
+        }
+    };
+    const suggestion = suggestions[angle];
+    if (!suggestion) return;
+    const field = document.getElementById(suggestion.field);
+    const existing = field.value.trim();
+    if (!existing.includes(suggestion.text)) field.value = existing ? `${existing}\n${suggestion.text}` : suggestion.text;
+    updateIdeaDraft();
+    document.getElementById('idea-workshop-status').textContent = 'أُضيف المسار إلى مسودتك. عدّله ليتناسب مع واقع الفكرة.';
+}
+function closeIdeaWorkshop() {
+    updateIdeaDraft();
+    document.getElementById('idea-workshop-modal').style.display = 'none';
+    document.body.style.overflow = '';
+    activeIdeaKey = null;
+    activeIdeaItem = null;
+}
+function buildIdeaPlanText() {
+    updateIdeaDraft();
+    const item = activeIdeaItem || {};
+    const answers = ideaFieldValues();
+    const fields = [
+        ['العميل والمشكلة', answers.customer],
+        ['القيمة والتميّز', answers.value],
+        ['أصغر تجربة', answers.test],
+        ['علامة النجاح', answers.signal]
+    ];
+    return [
+        'مسودة تطوير فكرة عمل',
+        `الفكرة: ${item.Niche || 'غير محددة'}`,
+        `القطاع: ${item.Industry || 'غير محدد'}`,
+        '',
+        ...fields.flatMap(([label, value]) => [`${label}:`, value.trim() || 'لم تدوّن بعد', '']),
+        'مسار تحقق مقترح:',
+        '1. تحدث مع أشخاص من الفئة المستهدفة عن آخر مرة واجهوا فيها المشكلة.',
+        '2. جرّب أصغر نسخة ممكنة قبل الالتزام بتكاليف بناء كاملة.',
+        '3. قيّم سلوكًا ملموسًا من العملاء، ثم قرر التعديل أو التوسع.',
+        '',
+        'هذه مسودة عمل تحتاج إلى تحقق من السوق، وليست دراسة جدوى أو ضمانًا للربح.'
+    ].join('\n');
+}
+async function copyIdeaPlan() {
+    const text = buildIdeaPlanText();
+    try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('idea-workshop-status').textContent = 'تم نسخ المسودة. يمكنك لصقها في مستندك ومتابعة العمل عليها.';
+    } catch {
+        window.prompt('انسخ مسودة تطوير الفكرة:', text);
+    }
+}
+function downloadIdeaPlan() {
+    const blob = new Blob([buildIdeaPlanText()], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'idea-development-draft.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.getElementById('idea-workshop-status').textContent = 'تم تنزيل المسودة كملف نصي.';
+}
+['idea-input-customer','idea-input-value','idea-input-test','idea-input-signal'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateIdeaDraft);
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.getElementById('idea-workshop-modal').style.display === 'flex') closeIdeaWorkshop();
+});
 function openDashboard() {
 
     if (!db || db.length === 0) {
@@ -2000,12 +2715,12 @@ function openDashboard() {
             <div class="stats-grid" style="margin-top:20px;">
                 <div class="stat-item">
                     <span class="stat-label">أفضل قطاع</span>
-                    ${bestIndustry}
+                    ${escapeHTML(bestIndustry)}
                 </div>
 
                 <div class="stat-item">
                     <span class="stat-label">أضعف قطاع</span>
-                    ${worstIndustry}
+                    ${escapeHTML(worstIndustry)}
                 </div>
 
                 <div class="stat-item">
@@ -2036,23 +2751,20 @@ function backToSystem() {
     document.getElementById("main-view").innerHTML = "";
     render();
 }
-// --- التمرير اللانهائي (Infinite Scroll) ---
-window.addEventListener('scroll', () => {
-    if (typeof renderIndex !== 'undefined' && typeof fullDataStore !== 'undefined') {
-        if (renderIndex >= fullDataStore.length) return;
-
-        const scrollPosition = window.innerHeight + window.scrollY;
-        const threshold = document.documentElement.offsetHeight - 300;
-
-        if (scrollPosition >= threshold) {
-            if (typeof render === 'function') render();
-            else if (typeof renderNextBatch === 'function') renderNextBatch();
-        }
-    }
-});
+// تحميل المزيد عند الاقتراب من نهاية شريط تمرير الصفحة العام.
+function checkOpportunityFeedEnd() {
+    if (isLoadingSupabasePage || !hasMoreSupabase || fullDataStore !== db) return;
+    const doc = document.documentElement;
+    const remaining = doc.scrollHeight - (window.scrollY + window.innerHeight);
+    if (remaining <= 520) loadNextSupabasePage();
+}
 
 // --- 1. دالة الحذف المباشر (الشغالة) ---
 async function deleteItem(id) {
+    if (window.METRIC_EXPLANATION_PREVIEW) {
+        alert('هذه نسخة معاينة فقط؛ لا يمكن حفظ التغييرات أو حذف البيانات منها.');
+        return;
+    }
     const confirmDelete = confirm("هل أنت متأكد من حذف هذه الفرصة نهائياً؟");
     if (!confirmDelete) return;
 
@@ -2068,8 +2780,18 @@ async function deleteItem(id) {
 
         alert("تم الحذف بنجاح من قاعدة البيانات! 🗑️");
         
-        if (typeof db !== 'undefined') db = db.filter(item => item.id != id);
-        if (typeof fullDataStore !== 'undefined') fullDataStore = fullDataStore.filter(item => item.id != id);
+        if (typeof db !== 'undefined') {
+            const wasShowingAllLoaded = fullDataStore === db;
+            const wasLoaded = db.some(item => String(item.id || item.ID) === String(id));
+            db = db.filter(item => String(item.id || item.ID) !== String(id));
+            if (wasLoaded) offset = Math.max(0, offset - 1);
+            cache.supabase = db;
+            fullDataStore = wasShowingAllLoaded
+                ? db
+                : fullDataStore.filter(item => String(item.id || item.ID) !== String(id));
+            setupFilters();
+            updateTodayCount();
+        }
         
         if (typeof render === 'function') {
             render();
@@ -2125,6 +2847,10 @@ setVal('in-url', currentItem.SourceURL);
 }
 
 async function saveItem(event) {
+    if (window.METRIC_EXPLANATION_PREVIEW) {
+        alert('هذه نسخة معاينة فقط؛ لا يمكن حفظ التغييرات أو حذف البيانات منها.');
+        return;
+    }
     if (event && event.preventDefault) event.preventDefault();
 
     try {
@@ -2389,6 +3115,10 @@ function closeInitialInterestModal() {
 }
 
 async function submitInitialInterest() {
+    if (window.METRIC_EXPLANATION_PREVIEW) {
+        alert('هذه نسخة معاينة فقط؛ لا يمكن تسجيل اهتمام أو حفظ بيانات منها.');
+        return;
+    }
     const result =
         document.getElementById(
             'initial-interest-result'
@@ -2486,6 +3216,76 @@ async function submitInitialInterest() {
 }
 
 
+
+// --- اختبار Gemini: تحليل بطاقة واحدة عبر Supabase Edge Function فقط ---
+let activeGeminiRequest = false;
+function closeGeminiTrialResult() {
+    const modal = document.getElementById('gemini-trial-modal');
+    if (modal) modal.style.display = 'none';
+}
+function showGeminiTrialResult(text, isError = false) {
+    const modal = document.getElementById('gemini-trial-modal');
+    const result = document.getElementById('gemini-trial-result');
+    const status = document.getElementById('gemini-trial-status');
+    result.textContent = String(text || 'لم تصل نتيجة.');
+    result.style.color = isError ? '#9d2632' : '#26364a';
+    status.textContent = isError ? 'تعذر إكمال التحليل' : 'نتيجة إرشادية — راجعها قبل اتخاذ أي قرار';
+    modal.style.display = 'flex';
+}
+async function analyzeSingleOpportunity(transactionId, button) {
+    if (activeGeminiRequest) return;
+    const id = String(transactionId || '').trim();
+    if (!id || !/^\d+$/.test(id) || Number(id) < 1) {
+        showGeminiTrialResult('تعذر تحديد رقم البطاقة. أعد تحميل الصفحة ثم جرّب مرة أخرى.', true);
+        return;
+    }
+    try {
+        const { data: { session }, error: sessionError } = await _supabase.auth.getSession();
+        if (sessionError || !session?.access_token) {
+            showGeminiTrialResult('يجب تسجيل الدخول بحسابك أولاً لاستخدام التحليل التجريبي.', true);
+            return;
+        }
+        activeGeminiRequest = true;
+        if (button) { button.disabled = true; button.dataset.originalText = button.textContent; button.textContent = 'جارٍ تحليل هذه البطاقة…'; }
+        const { data, error } = await _supabase.functions.invoke('gemini-idea-pilot', {
+            body: { transaction_id: Number(id) }
+        });
+        if (error) {
+            console.error('[Gemini trial] Edge Function error:', error, data);
+            let friendly = 'لم يكتمل التحليل. تأكد أن وظيفة Gemini منشورة وأن سر المفتاح مضبوط في Supabase.';
+            if (data?.error === 'not_authenticated') friendly = 'انتهت جلسة الدخول. سجّل الدخول مجدداً ثم حاول.';
+            else if (data?.error === 'not_found') friendly = 'لم تُعثر على البطاقة أو لا تملك صلاحية الوصول إليها.';
+            else if (data?.error === 'gemini_unavailable') friendly = 'خدمة Gemini لم تُكمل الطلب الآن. حاول لاحقاً.';
+            showGeminiTrialResult(friendly, true);
+            return;
+        }
+        if (!data || typeof data.analysis !== 'string' || !data.analysis.trim()) {
+            console.error('[Gemini trial] Unexpected response:', data);
+            showGeminiTrialResult('وصل رد غير مكتمل. حاول مرة أخرى بعد التأكد من إعداد الوظيفة.', true);
+            return;
+        }
+        showGeminiTrialResult(data.analysis);
+    } catch (error) {
+        console.error('[Gemini trial] Request failed:', error);
+        showGeminiTrialResult('تعذر الاتصال بخدمة التحليل. تحقق من الإنترنت وإعداد الوظيفة ثم حاول.', true);
+    } finally {
+        activeGeminiRequest = false;
+        if (button) { button.disabled = false; button.textContent = button.dataset.originalText || '✦ تحليل تجريبي بـ Gemini'; }
+    }
+}
+
 </script>
+<div id="gemini-trial-modal" role="dialog" aria-modal="true" aria-labelledby="gemini-trial-title"
+     style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(9,16,28,.72); align-items:center; justify-content:center; padding:18px;">
+  <section style="width:min(680px,100%); max-height:85vh; overflow:auto; background:#fff; color:#26364a; border-radius:16px; padding:22px; box-shadow:0 18px 60px rgba(0,0,0,.35); direction:rtl; font-family:'Cairo',sans-serif;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+      <h2 id="gemini-trial-title" style="margin:0; color:#244d6d;">تحليل تجريبي لفرصة واحدة</h2>
+      <button type="button" onclick="closeGeminiTrialResult()" aria-label="إغلاق" style="border:0; background:#edf1f6; border-radius:8px; padding:8px 12px; cursor:pointer;">إغلاق</button>
+    </div>
+    <p id="gemini-trial-status" style="font-size:.9rem; color:#617087; margin:10px 0;"></p>
+    <div id="gemini-trial-result" style="white-space:pre-wrap; line-height:1.9; background:#f6f8fb; border:1px solid #e3e8ef; border-radius:12px; padding:16px; overflow-wrap:anywhere;"></div>
+    <p style="font-size:.8rem; color:#6b7280; margin-bottom:0;">هذا تفسير مساعد للتجربة فقط، وليس نصيحة استثمارية أو ضماناً لصحة البيانات. لم تُحفظ النتيجة ولم تغيّر درجة الفرصة.</p>
+  </section>
+</div>
 </body>
 </html>
