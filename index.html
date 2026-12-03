@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Radar Enterprise — تجربة بطاقة واحدة</title>
+<title>Radar Enterprise — منصة اكتشاف الفرص</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.tailwindcss.com"></script>
@@ -488,9 +488,12 @@ main { gap:22px; padding-top:24px; }
 }
 
 </style>
+<style>
+.metric-explanation{margin:18px 0;padding:16px;border:1px solid #dce5ee;border-radius:14px;background:#f8fafc}.metric-explanation-title{margin:0 0 5px;color:#173b5e;font-size:1.05rem}.metric-explanation-note{margin:0 0 13px;color:#52677d;font-size:.78rem;line-height:1.8}.metric-group-title{margin:14px 0 8px;padding:7px 10px;border-radius:8px;font-size:.82rem;font-weight:800}.metric-group-title.market{color:#1d4e89;background:#eaf2fb;border-right:4px solid #58a6ff}.metric-group-title.competition{color:#9d2632;background:#fff0f0;border-right:4px solid #c2413b}.metric-group-title.growth{color:#176b52;background:#eaf7f1;border-right:4px solid #16845b}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric-card{padding:11px;border:1px solid #e1e8ef;border-radius:10px;background:#fff}.metric-card-name{display:flex;justify-content:space-between;gap:8px;color:#29445f;font-size:.78rem;font-weight:800}.metric-card-score{color:#176b52;font-size:1rem;white-space:nowrap}.metric-card.competition .metric-card-score{color:#b4232f}.metric-track{height:8px;margin:8px 0;overflow:hidden;border-radius:99px;background:#e6edf3}.metric-fill{height:100%;border-radius:99px;background:#58a6ff}.metric-card.competition .metric-fill{background:#c2413b}.metric-card.growth .metric-fill{background:#16845b}.metric-question{display:block;color:#52677d;font-size:.72rem;line-height:1.65}.metric-reason{margin:5px 0 0;padding-top:5px;border-top:1px dashed #d8e1e9;color:#243b53;font-size:.73rem;line-height:1.7}.metric-reason em{color:#8795a5}.reason-input{min-height:68px;margin-top:8px;resize:vertical}@media(max-width:650px){.metric-grid{grid-template-columns:1fr}.metric-explanation{padding:12px}}
+</style>
 </head>
 <body>
-<div style="position:sticky; top:0; z-index:9998; padding:9px 14px; text-align:center; background:#fff3cd; color:#6b4e00; border-bottom:1px solid #f0d98a; font-weight:700; font-family:'Cairo',sans-serif;">نسخة تجربة منفصلة: استخدم التمرير العام للصفحة؛ تظهر البطاقات عند الاقتراب منها أثناء التمرير العام للصفحة — لا تعديل على قاعدة البيانات.</div>
+
 <div id="initial-interest-modal"
      style="display:none; position:fixed; inset:0;
             background:rgba(0,0,0,.88); z-index:100001;
@@ -998,6 +1001,7 @@ main { gap:22px; padding-top:24px; }
     <option value="100">100</option>
 </select>
 <small style="display:block; margin-top:5px; color:#93a4b8; line-height:1.55;">درجة تقديرية وليست مبلغاً مالياً؛ الأعلى يعني سوقاً أكبر أو أكثر جاذبية بحسب المعلومات المتاحة.</small>
+<textarea id="in-market-reason" class="reason-input" placeholder="لماذا أعطيت هذه الدرجة لحجم السوق؟ اكتب الدليل أو الملاحظة."></textarea>
 </div>
 <div>
 <label>قوة الطلب الفعلي:</label>
@@ -1025,6 +1029,7 @@ main { gap:22px; padding-top:24px; }
     <option value="100">100</option>
 </select>
 <small style="display:block; margin-top:5px; color:#93a4b8; line-height:1.55;">قدّر مدى وجود مشترين أو اهتمام حقيقي؛ كلما اقتربت الدرجة من 100 كان دليل الطلب أقوى.</small>
+<textarea id="in-demand-reason" class="reason-input" placeholder="لماذا أعطيت هذه الدرجة للطلب الفعلي؟"></textarea>
 </div>
 <div style="grid-column:1/-1; padding:9px 12px; margin-top:8px; border-right:4px solid #f85149; background:rgba(248,81,73,.09); border-radius:8px; color:#fee2e2; font-weight:800;">٢) المنافسة — كلما ارتفع الضغط أو قوة المنافسين، انخفضت جاذبية الفرصة</div>
 <div>
@@ -1054,6 +1059,7 @@ main { gap:22px; padding-top:24px; }
     <option value="100">100</option>
 </select>
 <small style="display:block; margin-top:5px; color:#fecaca; line-height:1.55;">هذا تقدير للضغط وليس عدد المنافسين. 0 يعني ضغطاً ضعيفاً أو معدوماً، و100 يعني ضغطاً شديداً؛ ارتفاعه عامل سلبي.</small>
+<textarea id="in-competition-reason" class="reason-input" placeholder="لماذا أعطيت هذه الدرجة لضغط المنافسة؟"></textarea>
 </div>
 
 <div>
@@ -1082,6 +1088,7 @@ main { gap:22px; padding-top:24px; }
     <option value="100">100</option>
 </select>
 <small style="display:block; margin-top:5px; color:#fecaca; line-height:1.55;">قيّم قدرة المنافسين على جذب العملاء ومواجهة فكرتك؛ 100 يعني منافسين أقوياء جداً، وهو عامل سلبي.</small>
+<textarea id="in-competitors-reason" class="reason-input" placeholder="لماذا أعطيت هذه الدرجة لقوة المنافسين؟"></textarea>
 </div>
 <div style="grid-column:1/-1; padding:9px 12px; margin-top:8px; border-right:4px solid #238636; background:rgba(35,134,54,.10); border-radius:8px; color:#dcfce7; font-weight:800;">٣) مؤشرات النمو — الدرجة الأعلى تعني فرص نمو أقوى</div>
 <div>
@@ -1110,6 +1117,7 @@ main { gap:22px; padding-top:24px; }
     <option value="100">100</option>
 </select>
 <small style="display:block; margin-top:5px; color:#bbf7d0; line-height:1.55;">قيّم دلائل النمو الحالية؛ الدرجة الأعلى تعني مؤشرات أقوى.</small>
+<textarea id="in-growth-reason" class="reason-input" placeholder="ما الدليل على وجود نمو حالي؟"></textarea>
 </div>
 
 <div>
@@ -1138,6 +1146,7 @@ main { gap:22px; padding-top:24px; }
     <option value="100">100</option>
 </select>
 <small style="display:block; margin-top:5px; color:#bbf7d0; line-height:1.55;">قدّر فرصة استمرار الزيادة مستقبلاً؛ 100 تعني احتمالاً أعلى وفق المعلومات المتاحة.</small>
+<textarea id="in-growth-continuity-reason" class="reason-input" placeholder="لماذا تتوقع استمرار النمو؟"></textarea>
 </div>
         <div><label>رابط المصدر:</label><input type="text" id="in-url"></div>
 <div>
@@ -1155,7 +1164,7 @@ main { gap:22px; padding-top:24px; }
 <script>
 const SB_URL = 'https://pzekjtpiseplgbbhhzod.supabase.co';
 const SB_KEY = 'sb_publishable_dd_MRF-ea6L-lHcxbtfyUg_exFNdEow';
-window.METRIC_EXPLANATION_PREVIEW = true; // حماية: هذه النسخة للمعاينة فقط ولا تحفظ تغييرات في قاعدة البيانات.
+window.METRIC_EXPLANATION_PREVIEW = false; // النسخة النهائية: تسمح بالحفظ والتعديل وفق صلاحيات Supabase.
 const _supabase = supabase.createClient(SB_URL, SB_KEY, {
   auth: {
     // 🟢 التعديل الجديد: يحفظ الجلسة في ذاكرة التبويب الحالي فقط
@@ -1281,6 +1290,12 @@ const payload = {
 Market_Size_2: document.getElementById('in-market-2').value,
 Competition_2: document.getElementById('in-comp-2').value,
 Growth_2: document.getElementById('in-growth-2').value,
+    Market_Size_Reason: document.getElementById('in-market-reason').value,
+    Market_Demand_Reason: document.getElementById('in-demand-reason').value,
+    Competition_Reason: document.getElementById('in-competition-reason').value,
+    Competitors_Strength_Reason: document.getElementById('in-competitors-reason').value,
+    Growth_Reason: document.getElementById('in-growth-reason').value,
+    Growth_Continuity_Reason: document.getElementById('in-growth-continuity-reason').value,
     SourceURL: document.getElementById('in-url').value,
 visibility: document.getElementById('in-visibility').value,
 
@@ -1831,6 +1846,37 @@ function bindFeedScrollNavigation() {
 }
 
 // --- عرض البيانات ---
+function metricExplanationMarkup(item) {
+    const metric = (name, value, question, reason, kind='market') => {
+        const raw = Number.parseFloat(value);
+        const score = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : null;
+        const shown = score === null ? '—' : `${score}%`;
+        const reasonText = String(reason || '').trim();
+        return `<div class="metric-card ${kind}">
+            <div class="metric-card-name"><span>${escapeHTML(name)}</span><strong class="metric-card-score">${shown}</strong></div>
+            <div class="metric-track" aria-label="${escapeHTML(name)} ${shown}"><div class="metric-fill" style="width:${score === null ? 0 : score}%"></div></div>
+            <span class="metric-question">${escapeHTML(question)}</span>
+            <p class="metric-reason"><b>السبب:</b> ${reasonText ? escapeHTML(reasonText) : '<em>لم يُكتب سبب التقييم بعد.</em>'}</p>
+        </div>`;
+    };
+    return `<section class="metric-explanation" aria-label="شرح مؤشرات الفرصة">
+        <h3 class="metric-explanation-title">كيف تم تقييم هذه الفرصة؟</h3>
+        <p class="metric-explanation-note">النسبة درجة تقديرية للمقارنة من 0 إلى 100. في السوق والطلب والنمو، الارتفاع أفضل. في المنافسة، الارتفاع يعني صعوبة أكبر.</p>
+        <div class="metric-group-title market">السوق والطلب</div><div class="metric-grid">
+            ${metric('جاذبية حجم السوق', item['Market Size'], 'هل يوجد عدد كبير من العملاء المحتملين؟', item.Market_Size_Reason)}
+            ${metric('قوة الطلب الفعلي', item.Market_Size_2, 'هل توجد حاجة أو رغبة حقيقية في الشراء؟', item.Market_Demand_Reason)}
+        </div>
+        <div class="metric-group-title competition">المنافسة — عامل صعوبة</div><div class="metric-grid">
+            ${metric('ضغط المنافسة', item.Competition, 'هل المجال مزدحم ويصعب الدخول إليه؟', item.Competition_Reason, 'competition')}
+            ${metric('قوة المنافسين', item.Competition_2, 'هل المنافسون الحاليون أقوياء؟', item.Competitors_Strength_Reason, 'competition')}
+        </div>
+        <div class="metric-group-title growth">النمو</div><div class="metric-grid">
+            ${metric('النمو الحالي', item['Growth Potential'], 'هل توجد علامات نمو الآن؟', item.Growth_Reason, 'growth')}
+            ${metric('استمرار النمو', item.Growth_2, 'هل يمكن أن يستمر الطلب مستقبلًا؟', item.Growth_Continuity_Reason, 'growth')}
+        </div>
+    </section>`;
+}
+
 function render() {
     const view = document.getElementById('main-view');
 
@@ -1896,14 +1942,7 @@ function render() {
 
             ${descriptionMarkup}
 
-            <div class="stats-grid">
-                <div class="stat-item"><span class="stat-label">درجة جاذبية حجم السوق</span>${escapeHTML(item['Market Size'] || '-')}</div>
-                <div class="stat-item"><span class="stat-label">درجة قوة الطلب الفعلي</span>${escapeHTML(item['Market_Size_2'] || '-')}</div>
-                <div class="stat-item"><span class="stat-label">درجة ضغط المنافسة التقديري</span>${escapeHTML(item.Competition || '-')}</div>
-                <div class="stat-item"><span class="stat-label">درجة قوة المنافسين</span>${escapeHTML(item['Competition_2'] || '-')}</div>
-                <div class="stat-item"><span class="stat-label">درجة مؤشرات النمو الحالية</span>${escapeHTML(item['Growth Potential'] || '-')}</div>
-                <div class="stat-item"><span class="stat-label">درجة احتمال استمرار النمو</span>${escapeHTML(item['Growth_2'] || '-')}</div>
-            </div>
+            ${metricExplanationMarkup(item)}
 
             ${sourceHref
                 ? `<a href="${sourceHref}" target="_blank" rel="noopener noreferrer" class="radar-source-link">فتح المصدر</a>`
@@ -2489,10 +2528,10 @@ document.getElementById('modal-details').innerHTML = `
     myChart = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: ['السوق', 'المنافسة', 'النمو'],
+            labels: ['السوق والطلب', 'المنافسة', 'النمو'],
             datasets: [
                 {
-                    label: 'المؤشر الأول (1)',
+                    label: 'المؤشر الأول',
                     data: [
                         parseFloat
 (item['Market Size']) || 0, 
@@ -2505,7 +2544,7 @@ document.getElementById('modal-details').innerHTML = `
                     borderRadius: 4
                 },
                 {
-                    label: 'المؤشر الثاني (2)',
+                    label: 'المؤشر الثاني',
                     data: [
                         parseFloat
 (item.Market_Size_2) || 0, 
@@ -2838,6 +2877,12 @@ setVal('in-comp-2', currentItem.Competition_2);
 
 setVal('in-growth', currentItem["Growth Potential"]);
 setVal('in-growth-2', currentItem.Growth_2);
+    setVal('in-market-reason', currentItem.Market_Size_Reason);
+    setVal('in-demand-reason', currentItem.Market_Demand_Reason);
+    setVal('in-competition-reason', currentItem.Competition_Reason);
+    setVal('in-competitors-reason', currentItem.Competitors_Strength_Reason);
+    setVal('in-growth-reason', currentItem.Growth_Reason);
+    setVal('in-growth-continuity-reason', currentItem.Growth_Continuity_Reason);
 
 setVal('in-url', currentItem.SourceURL);
 
