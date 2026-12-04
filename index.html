@@ -1214,6 +1214,20 @@ header #source-row select { height:32px !important; min-height:32px !important; 
     }
 }
 </style>
+<style>
+.member-status-summary{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;color:#52677d;font-size:.72rem}
+.member-status-summary span{padding:4px 7px;border-radius:999px;background:#eef3f7}
+.member-status-row{display:grid;grid-template-columns:minmax(150px,1.7fr) minmax(90px,.8fr) minmax(120px,1fr) minmax(70px,.5fr);gap:8px;align-items:center;width:100%;text-align:right;padding:10px;border:0;border-bottom:1px solid #cbd5e1;background:#fff;color:#243b53;cursor:pointer;font:inherit;font-size:.76rem}
+.member-status-row:hover{background:#f8fbff}
+.member-status-row .member-email{font-weight:800;overflow-wrap:anywhere}
+.member-status-row .member-meta{color:#52677d;font-size:.7rem;line-height:1.6}
+.member-status-badge{display:inline-flex;align-items:center;gap:5px;width:max-content;padding:4px 7px;border-radius:999px;font-size:.68rem;font-weight:800}
+.member-status-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.member-status-badge.active{color:#16845b;background:#eaf7f1}
+.member-status-badge.warning{color:#a76500;background:#fff7df}
+.member-status-badge.expired,.member-status-badge.inactive{color:#b4232f;background:#fff0f0}
+@media(max-width:650px){.member-status-row{grid-template-columns:1fr 1fr;gap:5px}.member-status-row .member-email{grid-column:1/-1}.member-status-row .member-meta:last-child{grid-column:1/-1}}
+</style>
 </head>
 <body>
 
@@ -1480,7 +1494,7 @@ header #source-row select { height:32px !important; min-height:32px !important; 
 
         <button id="password-button" onclick="openPasswordSetup()"
                 style="display:none; background:#d29922; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold;">
-            تغيير كلمة المرور🔐
+            إعداد / تغيير كلمة المرور 🔐
         </button>
 
         <button id="logout-button" onclick="handleLogout()"
@@ -1620,18 +1634,19 @@ header #source-row select { height:32px !important; min-height:32px !important; 
 </section>
 <div id="members-box" style="display:none; margin-top:20px;">
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
-    <label style="margin:0;">الأعضاء:</label>
+    <label style="margin:0;">مراقبة أعضاء الشركة والاشتراكات:</label>
     <button onclick="switchToMode('all')" id="btn-mode-all"
             style="background:#238636; color:white; border:none; padding:4px 10px; border-radius:6px; font-size:0.7rem; cursor:pointer; font-weight:bold; white-space:nowrap;">
         ALL
     </button>
 </div>
+    <div id="members-summary" class="member-status-summary"></div>
     <div id="members-list" style="max-height:330px; overflow-y:auto; border:1px solid var(--accent); border-radius:6px; background:#d1d5db;"></div>
 </div>
         </div>
     </aside>
     <section class="display-area" id="main-view">
-        <div class="loading">// من فضلك الضغط على زر ALLاو مسح الشروط لعرض بطاقات الفرص</div>
+        <div class="loading">// من فضلك الضغط على زر ALL لعرض بطاقات الفرص</div>
     </section>
 </main>
 
@@ -3261,25 +3276,70 @@ async function loadMembersList() {
     if (!window.isModerator) return;
     const box = document.getElementById('members-box');
     const list = document.getElementById('members-list');
+    const summary = document.getElementById('members-summary');
     if (!box || !list) return;
 
     const { data, error } = await _supabase.rpc('get_members_list');
     if (error) {
         console.error('Members list error:', error);
+        if (summary) summary.textContent = 'تعذر تحميل بيانات الأعضاء.';
+        list.innerHTML = '';
+        box.style.display = 'block';
         return;
     }
 
-    list.innerHTML = '';
-    (data || []).forEach((m, i) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = (i + 1) + '. ' + m.email;
-        btn.style.cssText = 'display:block; width:100%; text-align:right; padding:8px 10px; border:none; border-bottom:1px solid #aaa; background:transparent; color:#991b1b; cursor:pointer; font-size:0.8rem; font-family:Cairo;';
-        btn.onclick = () => filterByMember(m.user_id);
-        list.appendChild(btn);
+    const members = data || [];
+    const formatDate = value => {
+        if (!value) return 'بدون تاريخ انتهاء';
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+            ? 'تاريخ غير معروف'
+            : date.toLocaleDateString('ar-EG', { year:'numeric', month:'short', day:'numeric' });
+    };
+    const stateInfo = member => {
+        const state = String(member.calculated_state || '').toLowerCase();
+        const expiry = member.subscription_status === 'trial'
+            ? member.trial_ends_at
+            : member.subscription_ends_at;
+        const daysLeft = expiry
+            ? Math.ceil((new Date(expiry).getTime() - Date.now()) / 86400000)
+            : null;
+        if ((state === 'active' || state === 'trial') && daysLeft !== null && daysLeft <= 7) {
+            return { label:'ينتهي قريبًا', className:'warning' };
+        }
+        if (state === 'active' || state === 'trial') {
+            return { label: state === 'trial' ? 'تجربة فعالة' : 'فعال — مستمر', className:'active' };
+        }
+        if (state === 'expired') return { label:'منتهي', className:'expired' };
+        return { label:'غير فعال', className:'inactive' };
+    };
+    const counts = { active:0, warning:0, expired:0, inactive:0 };
+    const rows = members.map((member, index) => {
+        const info = stateInfo(member);
+        counts[info.className] = (counts[info.className] || 0) + 1;
+        const expiry = member.subscription_status === 'trial'
+            ? member.trial_ends_at
+            : member.subscription_ends_at;
+        return `<button type="button" class="member-status-row" data-member-id="${escapeHTML(member.user_id || '')}">
+            <span class="member-email">${index + 1}. ${escapeHTML(member.email || 'بدون بريد')}</span>
+            <span class="member-status-badge ${info.className}">${info.label}</span>
+            <span class="member-meta">الانتهاء: ${escapeHTML(formatDate(expiry))}<br>الخطة: ${escapeHTML(member.plan_type || 'غير محددة')}</span>
+            <span class="member-meta">الحد: ${Number(member.max_cards || 0).toLocaleString('ar-EG')}<br>البطاقات: ${Number(member.cards_count || 0).toLocaleString('ar-EG')}</span>
+        </button>`;
+    }).join('');
+    list.innerHTML = rows || '<div style="padding:12px;color:#6b7280;">لا يوجد أعضاء.</div>';
+    list.querySelectorAll('.member-status-row').forEach(button => {
+        button.addEventListener('click', () => filterByMember(button.dataset.memberId));
     });
+    if (summary) {
+        summary.innerHTML = `
+            <span>الإجمالي: ${members.length.toLocaleString('ar-EG')}</span>
+            <span style="color:#16845b;">فعال: ${(counts.active || 0).toLocaleString('ar-EG')}</span>
+            <span style="color:#a76500;">قريب الانتهاء: ${(counts.warning || 0).toLocaleString('ar-EG')}</span>
+            <span style="color:#b4232f;">منتهٍ: ${((counts.expired || 0) + (counts.inactive || 0)).toLocaleString('ar-EG')}</span>`;
+    }
 
-    box.style.display = (data && data.length) ? 'block' : 'none';
+    box.style.display = members.length ? 'block' : 'none';
 }
 
 function showMyCards() {
