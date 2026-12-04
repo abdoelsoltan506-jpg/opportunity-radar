@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Radar Enterprise — منصة اكتشاف الفرص</title>
+<!-- PERFORMANCE TRIAL COPY ONLY: not production-ready; loaded rows remain in memory and require large-scale verification. -->
 <!-- Clean production layout. -->
 <!-- Owner-guarded edition with member-only My Cards filter. -->
 <!-- Finalized from the supplied project source; Supabase policies/functions are in supabase_final.sql. -->
@@ -429,7 +430,8 @@ main { gap:22px; padding-top:24px; }
 .radar-source-link { border-radius:8px; }
 .loaded-scope-note { width:100%; padding:10px 14px; border:1px solid #d7e5f0; border-radius:10px; background:#f4f8fc; color:#526b82; font-size:.78rem; line-height:1.7; }
 .paging-footer { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; width:100%; min-height:52px; padding:12px; color:#536a80; font-size:.84rem; text-align:center; }
-.paging-footer button { padding:8px 14px; border:0; border-radius:8px; background:#245f7c; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.radar-window-spacer { flex:0 0 auto; width:100%; pointer-events:none; }
+.radar-card-stage { overflow-anchor:none; }
 .single-card-scroll-hint { width:100%; margin:12px auto 18px; padding:9px 13px; border:1px solid #dce5ee; border-radius:10px; background:#fff; color:#526b82; font-size:.76rem; line-height:1.7; text-align:center; }
 .radar-card-stage { position:relative; width:100%; }
 .radar-card-stage.is-transitioning { overflow:visible; will-change:height; }
@@ -1646,7 +1648,7 @@ header #source-row select { height:32px !important; min-height:32px !important; 
         </div>
     </aside>
     <section class="display-area" id="main-view">
-        <div class="loading">// من فضلك الضغط على زر ALL لعرض بطاقات الفرص</div>
+        <div class="loading">// من فضلك الضغط على زر اواختر من قائمة القطاع ثم اضغط زرENT لعرض بطاقات الفرص </div>
     </section>
 </main>
 
@@ -1937,6 +1939,11 @@ let radarCardTransitioning = false;
 let radarCardTouchTarget = null;
 const renderBatch = 1; // بطاقة واحدة في DOM.
 let radarCardObserver = null;
+let radarAverageCardHeight = 850;
+let radarMeasuredCardCount = 0;
+let radarWindowUpdating = false;
+let radarLastScrollY = 0;
+let radarWindowFrame = 0;
 function observeNewRadarCards(container) {
     const cards = container.querySelectorAll('.radar-card-enter:not([data-motion-ready])');
     if (!cards.length) return;
@@ -1981,6 +1988,7 @@ const ideaDrafts = new Map();
 let activeIdeaKey = null;
 let activeIdeaItem = null;
 let offset = 0, batchSize = 25;
+let nextSupabaseCursor = null;
 let hasMoreSupabase = false;
 let isLoadingSupabasePage = false;
 
@@ -2181,20 +2189,27 @@ function numberSelectedLines() {
 
 // --- جلب البيانات (Supabase) ---
 async function fetchSupabaseBatch(
-    start = 0,
+    cursor = null,
     limit = batchSize,
     ownerId = null
 ) {
+    // Trial performance profile: list fields only; large Description/reason text is fetched on demand.
     let query = _supabase
         .from('transactions')
-        .select('*');
+        .select('id,share_token,visibility,status,user_id,created_at,"Industry","Niche","Month","Year","DocType","Score","SourceURL","News","Market Size","Competition","Growth Potential","Market_Size_2","Competition_2","Growth_2"');
 
-    if (ownerId) {
-        query = query.or(
-            `and(visibility.eq.public,status.eq.published),user_id.eq.${ownerId}`
-        );
-    } else {
+    if (!ownerId) {
         query = query.eq('visibility', 'public').eq('status', 'published');
+    }
+
+    // Continue after the last ordered pair; avoid increasing OFFSET scans.
+    if (cursor?.created_at && cursor?.id !== undefined && cursor?.id !== null) {
+        const afterCursor = `or(created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id}))`;
+        query = ownerId
+            ? query.or(`and(or(and(visibility.eq.public,status.eq.published),user_id.eq.${ownerId}),${afterCursor})`)
+            : query.or(`created_at.lt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.lt.${cursor.id})`);
+    } else if (ownerId) {
+        query = query.or(`and(visibility.eq.public,status.eq.published),user_id.eq.${ownerId}`);
     }
 
     const { data, error } = await query
@@ -2204,7 +2219,7 @@ async function fetchSupabaseBatch(
         .order('id', {
             ascending: false
         })
-        .range(start, start + limit - 1);
+        .limit(limit);
 
     if (error) {
         console.error(
@@ -2273,16 +2288,22 @@ async function toggleDataSource(source) {
 
     try {
         if (source === 'supabase') {
+            window.radarDomStart = 0;
             offset = 0;
+            nextSupabaseCursor = null;
             hasMoreSupabase = false;
             isLoadingSupabasePage = false;
             const firstBatch = await fetchSupabaseBatch(
-                offset,
+                null,
                 batchSize,
                 (window.isMember ? window.currentUserId : null)
             );
             db = cache.supabase = firstBatch.filter(i => i && i.Niche);
             offset += firstBatch.length;
+            nextSupabaseCursor = firstBatch.length ? {
+                created_at: firstBatch[firstBatch.length - 1].created_at,
+                id: firstBatch[firstBatch.length - 1].id
+            } : null;
             hasMoreSupabase = firstBatch.length === batchSize;
 
             await loadInitialInterestCounts(db);
@@ -2345,7 +2366,7 @@ async function loadNextSupabasePage() {
     updatePagingIndicators();
     try {
         const batch = await fetchSupabaseBatch(
-            offset,
+            nextSupabaseCursor,
             batchSize,
                 (window.isMember ? window.currentUserId : null)
         );
@@ -2354,6 +2375,10 @@ async function loadNextSupabasePage() {
         addedValidItems = validItems.length > 0;
         cache.supabase = db;
         offset += batch.length;
+        if (batch.length) nextSupabaseCursor = {
+            created_at: batch[batch.length - 1].created_at,
+            id: batch[batch.length - 1].id
+        };
         hasMoreSupabase = batch.length === batchSize;
         await loadInitialInterestCounts(validItems, true);
         setupFilters();
@@ -2437,6 +2462,7 @@ function filterSingle(columnName, selectId) {
 
     smartModeActive = false;
     renderIndex = 0;
+    window.radarDomStart = 0;
 
     const view = document.getElementById('main-view');
     view.innerHTML = '';
@@ -2467,6 +2493,7 @@ function executeAnalysis(){
 
     smartModeActive = false;
     renderIndex = 0;
+    window.radarDomStart = 0;
 
     const view = document.getElementById('main-view');
     view.innerHTML = '';
@@ -2530,7 +2557,7 @@ function applySmartFilters() {
     fullDataStore = db.filter(item => {
         if (Object.entries(selected).some(([key, value]) => value && String(item[key] ?? '').trim() !== String(value).trim())) return false;
         if (needle) {
-            const searchable = normalizeSmartText([item.Niche, item.Industry, item.Description, item.DocType, item.Month, item.Year, item.New].join(' '));
+            const searchable = normalizeSmartText([item.Niche, item.Industry, item.Description, item.DocType, item.Month, item.Year, item.News].join(' '));
             if (!searchable.includes(needle)) return false;
         }
         const score = smartScore(item);
@@ -2553,6 +2580,7 @@ function applySmartFilters() {
 
     smartModeActive = true;
     renderIndex = 0;
+    window.radarDomStart = 0;
     const view = document.getElementById('main-view');
     view.innerHTML = '';
     render();
@@ -2565,6 +2593,7 @@ function resetSmartFilters() {
     fullDataStore = db;
     smartModeActive = true;
     renderIndex = 0;
+    window.radarDomStart = 0;
     const view = document.getElementById('main-view');
     view.innerHTML = '';
     render();
@@ -2601,11 +2630,56 @@ function smartSummaryHTML(items) {
 }
 
 function bindFeedScrollNavigation() {
-    // لا نعترض wheel أو touch: شريط تمرير الصفحة هو وسيلة التنقل الوحيدة.
-    // تحميل دفعات إضافية يتم عبر checkOpportunityFeedEnd عند الاقتراب من نهاية الصفحة.
+    // تمرير الصفحة أصلي بالكامل؛ لا اعتراض لـ wheel أو touch ولا استدعاءات scrollTo.
     if (window.radarFeedScrollBound) return;
     window.radarFeedScrollBound = true;
-    window.addEventListener('scroll', () => requestAnimationFrame(checkOpportunityFeedEnd), { passive:true });
+    radarLastScrollY = window.scrollY;
+    window.addEventListener('scroll', () => {
+        if (radarWindowFrame) return;
+        radarWindowFrame = requestAnimationFrame(() => {
+            radarWindowFrame = 0;
+            const y = window.scrollY;
+            if (Math.abs(y - radarLastScrollY) < 2) return;
+            const direction = y >= radarLastScrollY ? 1 : -1;
+            radarLastScrollY = y;
+            moveRadarWindowFromScroll(direction);
+            checkOpportunityFeedEnd();
+        });
+    }, { passive:true });
+}
+function moveRadarWindowFromScroll(direction) {
+    if (radarWindowUpdating || !fullDataStore?.length) return;
+    const stage = document.querySelector('#main-view .radar-card-stage');
+    if (!stage) return;
+    const cards = [...stage.querySelectorAll('.radar-card')];
+    if (!cards.length) return;
+    const start = window.radarDomStart || 0;
+    const limit = RADAR_DOM_CARD_LIMIT;
+    const firstVisible = cards.findIndex(card => card.getBoundingClientRect().bottom > 0);
+    const lastVisible = cards.findLastIndex ? cards.findLastIndex(card => card.getBoundingClientRect().top < innerHeight) : (() => { let i=-1; cards.forEach((c,n)=>{if(c.getBoundingClientRect().top<innerHeight)i=n;}); return i; })();
+    let nextStart = start;
+    if (direction > 0 && lastVisible >= limit - 8 && start + limit < fullDataStore.length) nextStart = Math.min(start + 20, fullDataStore.length - limit);
+    else if (direction < 0 && firstVisible >= 0 && firstVisible <= 7 && start > 0) nextStart = Math.max(0, start - 20);
+    if (nextStart === start) return;
+
+    // سجّل ارتفاعات العناصر التي ستخرج من DOM، واستخدمها كمسافة حقيقية تقريبية
+    // كي يبقى موضع الصفحة ثابتاً بينما تتحرك النافذة للأمام أو للخلف.
+    const measuredHeights = cards.map(card => card.getBoundingClientRect().height).filter(height => height > 0);
+    if (measuredHeights.length) {
+        const measuredAverage = measuredHeights.reduce((sum, height) => sum + height, 0) / measuredHeights.length;
+        radarAverageCardHeight = (radarAverageCardHeight * radarMeasuredCardCount + measuredAverage * measuredHeights.length) / (radarMeasuredCardCount + measuredHeights.length);
+        radarMeasuredCardCount += measuredHeights.length;
+    }
+    const estimatedUnitHeight = radarAverageCardHeight + 24;
+    const scrollAnchorCompensation = (nextStart - start) * estimatedUnitHeight;
+    radarWindowUpdating = true;
+    window.radarDomStart = nextStart;
+    render();
+    // تعويض ارتفاع الفاصل بعد استبدال البطاقات، حتى تبقى البطاقة المرئية في موضعها.
+    // هذا لا يلتقط wheel/touch ولا يختار البطاقة؛ إنما يمنع فراغًا عند تدوير النافذة.
+    if (scrollAnchorCompensation) window.scrollBy(0, scrollAnchorCompensation);
+    radarLastScrollY = window.scrollY;
+    radarWindowUpdating = false;
 }
 
 // --- عرض البيانات ---
@@ -2661,11 +2735,50 @@ async function loadReviewStatus(status = 'pending_review') {
     if (error) { alert('تعذر تحميل البطاقات: ' + error.message); updateStatusToOffline('STATUS_LOAD_FAIL'); return; }
     const rows = (data || []).filter(item => item && item.Niche);
     db = rows; fullDataStore = rows; renderIndex = 0; smartModeActive = false;
+    window.radarDomStart = 0;
     render(); updateStatusToOnline();
     const count = document.getElementById('review-queue-count');
     if (count) count.textContent = `(${rows.length})`;
 }
 
+const RADAR_DOM_CARD_LIMIT = 40;
+const radarDetailCache = new Map();
+function cacheRadarCardDetail(key, value) {
+    // احتفظ بآخر 40 مجموعة تفاصيل فقط حتى لا ينمو كاش النصوص بلا حد.
+    if (radarDetailCache.has(key)) radarDetailCache.delete(key);
+    if (radarDetailCache.size >= 40) radarDetailCache.delete(radarDetailCache.keys().next().value);
+    radarDetailCache.set(key, value);
+}
+async function loadRadarCardDetails(detailsElement, transactionId) {
+    if (!detailsElement || detailsElement.dataset.loaded === 'true' || detailsElement.dataset.loading === 'true') return;
+    detailsElement.dataset.loading = 'true';
+    const body = detailsElement.querySelector('.radar-lazy-detail-body');
+    if (body) body.textContent = 'جارٍ تحميل التفاصيل…';
+    try {
+        let detail = radarDetailCache.get(String(transactionId));
+        if (!detail) {
+            const { data, error } = await _supabase.from('transactions')
+                .select('"Description","Market_Size_Reason","Market_Demand_Reason","Competition_Reason","Competitors_Strength_Reason","Growth_Reason","Growth_Continuity_Reason"')
+                .eq('id', Number(transactionId)).single();
+            if (error) throw error;
+            detail = data || {};
+            cacheRadarCardDetail(String(transactionId), detail);
+        }
+        const description = String(detail.Description || '').trim();
+        const safeDescription = escapeHTML(description).replace(/\*\*(.*?)\*\*/g, '<span class="big-star">$1</span>').replace(/\n/g, '<br>');
+        const metrics = detailsElement.closest('.radar-card');
+        if (body) body.innerHTML = `<div class="desc-box">${safeDescription || 'لا يوجد وصف مسجل.'}</div>`;
+        if (metrics) {
+            const item = { ...JSON.parse(decodeURIComponent(metrics.dataset.listItem || '%7B%7D')), ...detail };
+            const existing = metrics.querySelector('.metric-explanation');
+            if (existing) existing.outerHTML = metricExplanationMarkup(item);
+        }
+        detailsElement.dataset.loaded = 'true';
+    } catch (error) {
+        console.error('Card detail load failed:', error);
+        if (body) body.textContent = 'تعذر تحميل التفاصيل. أغلق هذا القسم ثم أعد فتحه للمحاولة.';
+    } finally { detailsElement.dataset.loading = 'false'; }
+}
 function render() {
     const view = document.getElementById('main-view');
 
@@ -2692,7 +2805,9 @@ function render() {
     }
 
     // عرض كل البطاقات في تدفق الصفحة الطبيعي؛ لا يوجد تمرير داخل البطاقة.
-    const items = fullDataStore;
+    const domStart = Math.max(0, Math.min(window.radarDomStart || 0, Math.max(0, fullDataStore.length - RADAR_DOM_CARD_LIMIT)));
+    window.radarDomStart = domStart;
+    const items = fullDataStore.slice(domStart, domStart + RADAR_DOM_CARD_LIMIT);
     if (!items.length) return;
 
     const html = items.map((item, batchIndex) => {
@@ -2703,18 +2818,13 @@ function render() {
         const score = hasScore ? Math.min(100, Math.max(0, parsedScore)) : 0;
         const color = !hasScore ? '#8795a5' : (score >= 80 ? '#16845b' : (score >= 60 ? '#b7791f' : '#c2413b'));
         const scoreState = !hasScore ? 'لم يُقيّم بعد' : (score >= 80 ? 'قوي' : (score >= 60 ? 'للمراجعة' : 'يحتاج دراسة'));
-        const rawDescription = String(item.Description || "");
-        const safeDescription = escapeHTML(rawDescription)
-            .replace(/\*\*(.*?)\*\*/g, '<span class="big-star">$1</span>')
-            .replace(/\n/g, '<br>');
-        const descriptionMarkup = rawDescription.length > 520
-            ? `<details class="radar-description"><summary>قراءة الوصف الكامل (${rawDescription.length.toLocaleString("ar-EG")} حرفًا)</summary><div class="desc-box">${safeDescription}</div></details>`
-            : `<div class="desc-box">${safeDescription || "لا يوجد وصف مسجل."}</div>`;
+        // Descriptions and evaluation reasons are intentionally absent from list payloads.
+        const descriptionMarkup = `<details class="radar-description" ontoggle="if(this.open)loadRadarCardDetails(this,${Number(item.id || item.ID)})"><summary>تحميل الوصف والتفاصيل عند الطلب</summary><div class="radar-lazy-detail-body"></div></details>`;
         const sourceHref = safeExternalUrl(item.SourceURL);
         const analysisPayload = encodeURIComponent(JSON.stringify(item)).replace(/'/g, "%27");
         const encodedNiche = encodeURIComponent(String(item.Niche || 'هذه الفكرة')).replace(/'/g, "%27");
 
-        return `<article class="card radar-card radar-card-enter" data-motion-direction="${radarCardMotionDirection}" data-score-state="${hasScore ? 'rated' : 'unrated'}" style="--score-color:${color}; --score-fill:${hasScore ? score : 0}%; border-right-color:${color}">
+        return `<article class="card radar-card radar-card-enter" data-list-item="${analysisPayload}" data-motion-direction="${radarCardMotionDirection}" data-score-state="${hasScore ? 'rated' : 'unrated'}" style="--score-color:${color}; --score-fill:${hasScore ? score : 0}%; border-right-color:${color}">
             <div class="radar-card-content">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <span style="color:var(--accent); font-weight:bold;">[ ${escapeHTML(item.Industry || 'غير محدد')} ]</span>
@@ -2848,7 +2958,9 @@ ${window.isModerator && (item.status || 'pending_review') === 'pending_review' ?
 }).join('');
     const totalShown = fullDataStore.length;
     const canFetchNext = fullDataStore === db && hasMoreSupabase;
-    const scrollHint = `<div class="single-card-scroll-hint" role="status">${totalShown.toLocaleString('ar-EG')} بطاقة محمّلة · استخدم شريط تمرير الصفحة للوصول إلى البطاقات التالية.${canFetchNext ? ' سيتم تحميل المزيد تلقائيًا عند الاقتراب من نهاية الصفحة.' : ''}</div>`;
+    const windowStart = (window.radarDomStart || 0);
+    const windowEnd = Math.min(totalShown, windowStart + items.length);
+    const scrollHint = `<div class="single-card-scroll-hint" role="status">عرض ${Math.min(totalShown, windowStart + 1).toLocaleString('ar-EG')}–${windowEnd.toLocaleString('ar-EG')} من ${totalShown.toLocaleString('ar-EG')} بطاقة محمّلة · تابع التمرير العادي للصفحة للتنقل.${canFetchNext ? ' سيتم تحميل دفعات أخرى عند الاقتراب من نهاية النتائج.' : ''}</div>`;
 
     // البطاقات تبقى داخل تدفق الصفحة؛ IntersectionObserver هو المسؤول عن ظهورها من العدم.
     let stage = view.querySelector('.radar-card-stage');
@@ -2861,7 +2973,11 @@ ${window.isModerator && (item.status || 'pending_review') === 'pending_review' ?
     }
     stage.classList.remove('is-transitioning');
     stage.style.removeProperty('height');
-    stage.innerHTML = html;
+    const estimatedUnitHeight = radarAverageCardHeight + 24;
+    const topHeight = domStart * estimatedUnitHeight;
+    const bottomCount = Math.max(0, totalShown - windowEnd);
+    const bottomHeight = bottomCount * estimatedUnitHeight;
+    stage.innerHTML = `${topHeight ? `<div class="radar-window-spacer" aria-hidden="true" style="height:${topHeight}px"></div>` : ''}${html}${bottomHeight ? `<div class="radar-window-spacer" aria-hidden="true" style="height:${bottomHeight}px"></div>` : ''}`;
     bindFeedScrollNavigation();
     observeNewRadarCards(stage);
 
@@ -2875,7 +2991,7 @@ ${window.isModerator && (item.status || 'pending_review') === 'pending_review' ?
 function updateTickerWithNew() {
     const ticker = document.getElementById('ticker-stream');
     if(db && db.length>0){
-        const newsUpdates = db.slice(0,20).map(i=>i.New?i.New:'').filter(Boolean).join(' ⚡ ');
+        const newsUpdates = db.slice(0,20).map(i=>i.News?i.News:'').filter(Boolean).join(' ⚡ ');
         ticker.innerText = newsUpdates || "SYSTEM_READY: NO_NEW_UPDATES_FOUND";
     }
 }
@@ -2902,6 +3018,7 @@ btnToday.style.color = '#d1d5db';
         }).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
 
         renderIndex = 0;
+    window.radarDomStart = 0;
         const view = document.getElementById('main-view');
         view.innerHTML = '';
         render();
@@ -2916,6 +3033,7 @@ btnToday.style.color = '#d1d5db';
     fullDataStore = db;
 
     renderIndex = 0;
+    window.radarDomStart = 0;
 
     const view = document.getElementById('main-view');
 
@@ -3134,6 +3252,7 @@ async function openSharedCard(shareToken) {
     db = [card];
     fullDataStore = [card];
     renderIndex = 0;
+    window.radarDomStart = 0;
 
     const sidebar = document.querySelector('.sidebar');
 
@@ -3350,6 +3469,7 @@ function showMyCards() {
     smartModeActive = false;
     fullDataStore = db.filter(item => String(item.user_id) === String(window.currentUserId));
     renderIndex = 0;
+    window.radarDomStart = 0;
     const view = document.getElementById('main-view');
     view.innerHTML = '';
     render();
@@ -3361,6 +3481,7 @@ function filterByMember(userId) {
     fullDataStore = db.filter(item => item.user_id === userId);
     smartModeActive = false;
     renderIndex = 0;
+    window.radarDomStart = 0;
     const view = document.getElementById('main-view');
     view.innerHTML = '';
     render();
@@ -3675,6 +3796,7 @@ function backToSystem() {
 
     fullDataStore = db;   // 🔥 إعادة ربط البيانات الأساسية
     renderIndex = 0;
+    window.radarDomStart = 0;
 
     document.getElementById("main-view").innerHTML = "";
     render();
@@ -3742,7 +3864,7 @@ async function deleteItem(id) {
 // --- 2. دالة التعديل والحفظ ---
 let editingItemId = null;
 
-function editItem(id) {
+async function editItem(id) {
     const editTarget = (db || []).find(item => String(item.id || item.ID) === String(id));
     if (!window.isModerator && String(editTarget?.user_id) !== String(window.currentUserId)) {
         alert('لا يمكنك تعديل بطاقة لا تملكها.');
@@ -3757,6 +3879,19 @@ function editItem(id) {
         return;
     }
 
+    let editDetails = currentItem;
+    if (currentItem.Description === undefined || currentItem.Market_Size_Reason === undefined) {
+        try {
+            const { data, error } = await _supabase.from('transactions').select('*').eq('id', numericId).single();
+            if (error) throw error;
+            editDetails = data;
+        } catch (error) {
+            console.error('Edit detail load failed:', error);
+            alert('تعذر تحميل تفاصيل التعديل الآن. تحقق من الاتصال وحاول مرة أخرى.');
+            return;
+        }
+    }
+
     editingItemId = numericId;
 
     const setVal = (elemId, val) => {
@@ -3764,28 +3899,26 @@ function editItem(id) {
         if (el) el.value = val || '';
     };
 
-    setVal('in-industry', currentItem.Industry);
-    setVal('in-niche', currentItem.Niche);
-    setVal('in-month', currentItem.Month);
-    setVal('in-desc', currentItem.Description);
-    setVal('in-market', currentItem["Market Size"]);
-setVal('in-market-2', currentItem.Market_Size_2);
+    setVal('in-industry', editDetails.Industry);
+    setVal('in-niche', editDetails.Niche);
+    setVal('in-month', editDetails.Month);
+    setVal('in-desc', editDetails.Description);
+    setVal('in-market', editDetails["Market Size"]);
+setVal('in-market-2', editDetails.Market_Size_2);
 
-setVal('in-comp', currentItem.Competition);
-setVal('in-comp-2', currentItem.Competition_2);
+setVal('in-comp', editDetails.Competition);
+setVal('in-comp-2', editDetails.Competition_2);
 
-setVal('in-growth', currentItem["Growth Potential"]);
-setVal('in-growth-2', currentItem.Growth_2);
-    setVal('in-market-reason', currentItem.Market_Size_Reason);
-    setVal('in-demand-reason', currentItem.Market_Demand_Reason);
-    setVal('in-competition-reason', currentItem.Competition_Reason);
-    setVal('in-competitors-reason', currentItem.Competitors_Strength_Reason);
-    setVal('in-growth-reason', currentItem.Growth_Reason);
-    setVal('in-growth-continuity-reason', currentItem.Growth_Continuity_Reason);
+setVal('in-growth', editDetails["Growth Potential"]);
+setVal('in-growth-2', editDetails.Growth_2);
+    setVal('in-market-reason', editDetails.Market_Size_Reason);
+    setVal('in-demand-reason', editDetails.Market_Demand_Reason);
+    setVal('in-competition-reason', editDetails.Competition_Reason);
+    setVal('in-competitors-reason', editDetails.Competitors_Strength_Reason);
+    setVal('in-growth-reason', editDetails.Growth_Reason);
+    setVal('in-growth-continuity-reason', editDetails.Growth_Continuity_Reason);
 
-setVal('in-url', currentItem.SourceURL);
-
-    setVal('in-url', currentItem.SourceURL);
+setVal('in-url', editDetails.SourceURL);
 
     if (typeof openEntryForm === 'function') openEntryForm();
 }
