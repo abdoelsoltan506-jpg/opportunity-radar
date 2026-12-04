@@ -5,9 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Radar Enterprise — منصة اكتشاف الفرص</title>
+<!-- Clean production layout. -->
+<!-- Owner-guarded edition with member-only My Cards filter. -->
+<!-- Finalized from the supplied project source; Supabase policies/functions are in supabase_final.sql. -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* 1. نافذة التحليل (مخفية افتراضياً) */
@@ -491,6 +493,727 @@ main { gap:22px; padding-top:24px; }
 <style>
 .metric-explanation{margin:18px 0;padding:16px;border:1px solid #dce5ee;border-radius:14px;background:#f8fafc}.metric-explanation-title{margin:0 0 5px;color:#173b5e;font-size:1.05rem}.metric-explanation-note{margin:0 0 13px;color:#52677d;font-size:.78rem;line-height:1.8}.metric-group-title{margin:14px 0 8px;padding:7px 10px;border-radius:8px;font-size:.82rem;font-weight:800}.metric-group-title.market{color:#1d4e89;background:#eaf2fb;border-right:4px solid #58a6ff}.metric-group-title.competition{color:#9d2632;background:#fff0f0;border-right:4px solid #c2413b}.metric-group-title.growth{color:#176b52;background:#eaf7f1;border-right:4px solid #16845b}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric-card{padding:11px;border:1px solid #e1e8ef;border-radius:10px;background:#fff}.metric-card-name{display:flex;justify-content:space-between;gap:8px;color:#29445f;font-size:.78rem;font-weight:800}.metric-card-score{color:#176b52;font-size:1rem;white-space:nowrap}.metric-card.competition .metric-card-score{color:#b4232f}.metric-track{height:8px;margin:8px 0;overflow:hidden;border-radius:99px;background:#e6edf3}.metric-fill{height:100%;border-radius:99px;background:#58a6ff}.metric-card.competition .metric-fill{background:#c2413b}.metric-card.growth .metric-fill{background:#16845b}.metric-question{display:block;color:#52677d;font-size:.72rem;line-height:1.65}.metric-reason{margin:5px 0 0;padding-top:5px;border-top:1px dashed #d8e1e9;color:#243b53;font-size:.73rem;line-height:1.7}.metric-reason em{color:#8795a5}.reason-input{min-height:68px;margin-top:8px;resize:vertical}@media(max-width:650px){.metric-grid{grid-template-columns:1fr}.metric-explanation{padding:12px}}
 </style>
+<style>.review-status{display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:5px 9px;border-radius:999px;font-size:.7rem;font-weight:800}.review-status.published{color:#176b52;background:#eaf7f1}.review-status.pending_review{color:#8a5a00;background:#fff7df}.review-status.rejected,.review-status.needs_update{color:#9d2632;background:#fff0f0}.review-status.draft{color:#52677d;background:#eef3f7}.moderation-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.moderation-actions button{border:0;border-radius:8px;padding:8px 10px;color:#fff;font:inherit;font-size:.72rem;font-weight:800;cursor:pointer}.approve-btn{background:#16845b}.reject-btn{background:#b4232f}</style>
+
+<style>
+/* Final restrained layout fixes. */
+#source-row {
+    position:static !important;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:8px;
+    padding:4px 0;
+}
+#header-controls, #radar-buttons {
+    display:flex !important;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:8px;
+}
+.radar-card-actions {
+    display:flex !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    flex-wrap:wrap !important;
+    gap:8px !important;
+    width:100% !important;
+    clear:both;
+}
+.radar-card-actions button {
+    flex:1 1 180px !important;
+    min-width:160px !important;
+    min-height:42px !important;
+    height:42px !important;
+    margin:0 !important;
+    padding:9px 12px !important;
+    box-sizing:border-box !important;
+    border-radius:8px !important;
+    line-height:1.2 !important;
+    white-space:nowrap;
+}
+/* Same visual color for the main navigation buttons only. */
+#nav-entry, #my-cards-button, #nav-back, #btn-mode-today, #btn-mode-all {
+    min-height:40px;
+    box-sizing:border-box;
+    border-radius:8px !important;
+}
+@media (max-width:650px) {
+    .radar-card-actions button {
+        flex:1 1 100% !important;
+        min-width:100% !important;
+        width:100% !important;
+    }
+    #source-row, #header-controls, #radar-buttons {
+        gap:6px;
+    }
+}
+</style>
+
+<style>
+/* تنسيق نافذة العنوان وإجراءات النموذج فقط */
+.entry-section-polished {
+    box-shadow: 0 18px 45px rgba(0,0,0,.22);
+}
+.entry-titlebar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    margin:-8px -8px 22px;
+    padding:18px 20px;
+    border:1px solid rgba(88,166,255,.45);
+    border-radius:12px;
+    background:linear-gradient(135deg, rgba(4,12,125,.96), rgba(36,95,124,.78));
+}
+.entry-titlebar h2 {
+    margin:3px 0 2px;
+    color:#f5c451;
+    font-size:1.45rem;
+    line-height:1.35;
+}
+.entry-titlebar p {
+    margin:0;
+    color:#dbeafe;
+    font-size:.82rem;
+    line-height:1.7;
+}
+.entry-kicker {
+    color:#9ecbff;
+    font-size:.68rem;
+    font-weight:800;
+    letter-spacing:1.2px;
+}
+.entry-title-icon {
+    display:grid;
+    place-items:center;
+    flex:0 0 48px;
+    width:48px;
+    height:48px;
+    border:1px solid rgba(245,196,81,.75);
+    border-radius:12px;
+    color:#f5c451;
+    font-size:2rem;
+    font-weight:400;
+    background:rgba(245,196,81,.12);
+}
+.entry-form-actions {
+    display:flex;
+    flex-direction:row-reverse;
+    gap:10px;
+    margin-top:28px;
+    padding-top:18px;
+    border-top:1px solid rgba(88,166,255,.28);
+}
+.entry-form-actions button {
+    flex:1 1 0;
+    min-height:46px;
+    border:0;
+    border-radius:9px;
+    padding:10px 16px;
+    font-family:inherit;
+    font-size:.9rem;
+    font-weight:800;
+    cursor:pointer;
+    transition:transform .15s ease, filter .15s ease;
+}
+.entry-form-actions button:hover { filter:brightness(1.08); transform:translateY(-1px); }
+.entry-save-btn { color:#fff; background:#238636; box-shadow:0 5px 14px rgba(35,134,54,.24); }
+.entry-cancel-btn { color:#dbeafe; background:#245f7c; box-shadow:0 5px 14px rgba(36,95,124,.24); }
+@media (max-width:650px) {
+    .entry-section-polished { padding:18px !important; margin:12px !important; }
+    .entry-titlebar { margin:-2px -2px 18px; padding:15px; }
+    .entry-titlebar h2 { font-size:1.15rem; }
+    .entry-title-icon { flex-basis:40px; width:40px; height:40px; font-size:1.6rem; }
+    .entry-form-actions { flex-direction:column; }
+    .entry-form-actions button { width:100%; }
+}
+</style>
+
+<style>
+/* تخطيط الهيدر المتجاوب: المحاذاة إلى اليمين في الواجهة العربية */
+header {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:
+        "brand member"
+        "controls controls"
+        "source source";
+    align-items:center;
+    column-gap:18px;
+    row-gap:8px;
+}
+header > div:first-child { grid-area:brand; min-width:0; }
+#member-buttons {
+    grid-area:member;
+    width:auto !important;
+    justify-self:end;
+    align-items:flex-end !important;
+}
+#member-buttons > div:last-child {
+    justify-content:flex-end;
+}
+#header-controls {
+    grid-area:controls;
+    width:100% !important;
+    display:flex !important;
+    justify-content:flex-start !important;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:0 !important;
+}
+#radar-buttons {
+    width:auto !important;
+    display:flex !important;
+    justify-content:flex-start !important;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:0 !important;
+}
+#source-row {
+    grid-area:source;
+    position:static !important;
+    width:100% !important;
+    display:flex !important;
+    justify-content:flex-start !important;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:0 !important;
+    padding:2px 0 0 !important;
+}
+#source-row > button,
+#source-row > label,
+#source-row > select,
+#source-row > div { flex:0 0 auto; }
+@media (max-width:900px) {
+    header {
+        grid-template-columns:1fr;
+        grid-template-areas:
+            "brand"
+            "member"
+            "controls"
+            "source";
+        row-gap:9px;
+    }
+    header > div:first-child,
+    #member-buttons,
+    #header-controls,
+    #source-row { width:100% !important; }
+    #member-buttons { justify-self:stretch; align-items:flex-start !important; }
+    #member-buttons > div:last-child { justify-content:flex-start; }
+    #header-controls, #radar-buttons, #source-row { justify-content:flex-start !important; }
+}
+@media (max-width:480px) {
+    #member-buttons > div:last-child,
+    #header-controls,
+    #radar-buttons,
+    #source-row { gap:6px; }
+    #member-buttons button,
+    #source-row button,
+    #source-row select { min-height:38px; }
+}
+</style>
+<style>
+/* تعديل الهيدر فقط: أزرار خضراء وبمقاس موحد */
+header #member-buttons button,
+header #header-controls button,
+header #source-row button {
+    width:112px !important;
+    min-width:112px !important;
+    height:34px !important;
+    min-height:34px !important;
+    box-sizing:border-box !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    padding:6px 9px !important;
+    margin:0 !important;
+    border:0 !important;
+    border-radius:7px !important;
+    background:#238636 !important;
+    color:#ffffff !important;
+    font-family:inherit !important;
+    font-size:.7rem !important;
+    font-weight:800 !important;
+    line-height:1.1 !important;
+    white-space:nowrap !important;
+    box-shadow:none !important;
+}
+header #member-buttons button:hover,
+header #header-controls button:hover,
+header #source-row button:hover {
+    background:#1b6f2d !important;
+}
+header #source-row #btn-mode-today {
+    width:112px !important;
+    height:34px !important;
+    padding:4px 8px !important;
+}
+header #source-row #today-count {
+    margin:0 !important;
+    color:#ffffff !important;
+    font-size:.65rem !important;
+    line-height:1.1 !important;
+}
+header #source-row select {
+    height:34px !important;
+    min-height:34px !important;
+    box-sizing:border-box !important;
+    margin:0 !important;
+    padding:5px 8px !important;
+    border-radius:7px !important;
+}
+@media (max-width:700px) {
+    header #member-buttons button,
+    header #header-controls button,
+    header #source-row button {
+        width:112px !important;
+        min-width:112px !important;
+    }
+}
+</style>
+
+<style>
+/* تقليل ارتفاع الهيدر فقط دون التأثير على بقية الصفحة */
+header {
+    padding:4px 2.5% !important;
+    row-gap:3px !important;
+    column-gap:8px !important;
+}
+header > div:first-child h2 { font-size:1rem !important; line-height:1.1 !important; }
+header .status-indicator { padding:2px 8px !important; margin-top:1px !important; }
+header .status-indicator .led-red,
+header .status-indicator .led-green { width:7px !important; height:7px !important; }
+header .status-indicator span { font-size:.6rem !important; }
+header .sys-window { height:25px !important; border-radius:5px !important; }
+header .ticker { line-height:23px !important; font-size:.68rem !important; }
+header #member-buttons { gap:3px !important; }
+header #member-buttons > div:last-child { gap:4px !important; }
+header #header-controls,
+header #radar-buttons,
+header #source-row { gap:4px !important; margin-top:0 !important; }
+header #source-row { padding-top:0 !important; }
+header #source-row select { height:32px !important; min-height:32px !important; padding:4px 7px !important; }
+@media (max-width:900px) {
+    header { padding:5px 9px !important; row-gap:4px !important; }
+}
+@media (max-width:480px) {
+    header { padding:5px 7px !important; }
+}
+</style>
+
+<style>
+/* تجربة الهيدر: قائمة واحدة تبدأ من أعلى اليسار تحت البريد */
+@media (min-width:901px) {
+    header {
+        position:relative !important;
+        display:block !important;
+        min-height:235px !important;
+        padding:7px 14px !important;
+    }
+    header > div:first-child {
+        width:calc(100% - 175px) !important;
+        min-height:58px !important;
+    }
+    header #header-controls {
+        position:absolute !important;
+        top:7px !important;
+        right:14px !important;
+        width:auto !important;
+        margin:0 !important;
+    }
+    header #member-buttons {
+        position:absolute !important;
+        top:7px !important;
+        left:14px !important;
+        right:auto !important;
+        width:112px !important;
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:stretch !important;
+        gap:2px !important;
+        margin:0 !important;
+    }
+    header #member-buttons > div:first-child {
+        display:block !important;
+        width:112px !important;
+        min-height:0 !important;
+        margin:0 !important;
+    }
+    header #member-buttons > div:last-of-type {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:stretch !important;
+        gap:2px !important;
+        width:112px !important;
+    }
+    header #member-buttons button,
+    header #member-buttons #source-row button {
+        width:112px !important;
+        min-width:112px !important;
+        height:29px !important;
+        min-height:29px !important;
+        margin:0 !important;
+        padding:3px 6px !important;
+        font-size:.64rem !important;
+        line-height:1 !important;
+    }
+    header #member-buttons #source-row {
+        position:static !important;
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:stretch !important;
+        gap:2px !important;
+        width:112px !important;
+        padding:0 !important;
+        margin:0 !important;
+        white-space:normal !important;
+    }
+    header #member-buttons #source-row > div,
+    header #member-buttons #source-row > label,
+    header #member-buttons #source-row > select {
+        width:112px !important;
+        min-width:112px !important;
+        margin:0 !important;
+    }
+    header #member-buttons #source-row > div { display:contents !important; }
+    header #member-buttons #source-row select {
+        height:29px !important;
+        min-height:29px !important;
+        padding:3px 5px !important;
+        font-size:.62rem !important;
+    }
+    header #member-buttons #today-count {
+        margin:0 !important;
+        color:#fff !important;
+        font-size:.62rem !important;
+    }
+}
+@media (max-width:900px) {
+    header { padding:5px 8px !important; }
+    header #member-buttons #source-row { gap:2px !important; }
+}
+</style>
+
+<style>
+/* تجربة أفقية: نفس الجهة ونفس الموضع، تغيير اتجاه الأزرار فقط */
+@media (min-width:901px) {
+    header { min-height:86px !important; }
+    header #member-buttons {
+        top:7px !important;
+        left:14px !important;
+        width:auto !important;
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:flex-start !important;
+        gap:3px !important;
+    }
+    header #member-buttons > div:first-child {
+        width:auto !important;
+        height:20px !important;
+        min-height:0 !important;
+    }
+    header #member-buttons > div:nth-child(2),
+    header #member-buttons #source-row {
+        display:flex !important;
+        flex-direction:row !important;
+        align-items:center !important;
+        justify-content:flex-start !important;
+        flex-wrap:nowrap !important;
+        gap:3px !important;
+        width:auto !important;
+        min-width:0 !important;
+        padding:0 !important;
+        margin:0 !important;
+    }
+    header #member-buttons > div:nth-child(2) button,
+    header #member-buttons #source-row button {
+        width:112px !important;
+        min-width:112px !important;
+        height:29px !important;
+        min-height:29px !important;
+        margin:0 !important;
+        padding:3px 6px !important;
+        font-size:.64rem !important;
+    }
+    header #member-buttons #source-row > div { display:flex !important; flex-direction:row !important; align-items:center !important; gap:3px !important; width:auto !important; }
+    header #member-buttons #source-row > label { width:auto !important; min-width:auto !important; margin:0 !important; }
+    header #member-buttons #source-row select { width:112px !important; min-width:112px !important; height:29px !important; min-height:29px !important; margin:0 !important; }
+    header #member-buttons #source-row #today-count { margin:0 !important; }
+}
+@media (max-width:900px) {
+    header #member-buttons > div:nth-child(2),
+    header #member-buttons #source-row { flex-direction:row !important; flex-wrap:wrap !important; gap:3px !important; }
+    header #member-buttons { align-items:flex-start !important; }
+}
+</style>
+
+<style>
+/* ملاءمة نصوص القائمة اليسرى للهيدر */
+@media (min-width:901px) {
+    header #member-buttons {
+        left:14px !important;
+        top:7px !important;
+        width:calc(100% - 320px) !important;
+        max-width:none !important;
+        align-items:flex-start !important;
+        overflow:visible !important;
+    }
+    header #member-buttons > div:first-child {
+        width:auto !important;
+        max-width:100% !important;
+        height:auto !important;
+        min-height:20px !important;
+        white-space:normal !important;
+        overflow-wrap:anywhere !important;
+        word-break:break-word !important;
+        line-height:1.25 !important;
+    }
+    header #member-buttons > div:nth-child(2),
+    header #member-buttons #source-row {
+        width:100% !important;
+        max-width:100% !important;
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:wrap !important;
+        align-items:center !important;
+        justify-content:flex-start !important;
+        gap:4px !important;
+        overflow:visible !important;
+    }
+    header #member-buttons > div:nth-child(2) button,
+    header #member-buttons #source-row button {
+        flex:0 0 auto !important;
+        width:auto !important;
+        min-width:112px !important;
+        max-width:none !important;
+        height:30px !important;
+        min-height:30px !important;
+        padding:5px 10px !important;
+        font-size:.68rem !important;
+        white-space:nowrap !important;
+        overflow:visible !important;
+        text-overflow:clip !important;
+    }
+    header #member-buttons #source-row select {
+        width:120px !important;
+        min-width:120px !important;
+        height:30px !important;
+        min-height:30px !important;
+    }
+}
+@media (max-width:900px) {
+    header #member-buttons {
+        width:100% !important;
+        max-width:100% !important;
+        overflow:visible !important;
+    }
+    header #member-buttons > div:first-child {
+        max-width:100% !important;
+        white-space:normal !important;
+        overflow-wrap:anywhere !important;
+    }
+    header #member-buttons > div:nth-child(2),
+    header #member-buttons #source-row {
+        flex-wrap:wrap !important;
+        overflow:visible !important;
+    }
+    header #member-buttons button,
+    header #member-buttons #source-row button {
+        width:auto !important;
+        min-width:112px !important;
+        max-width:100% !important;
+        height:30px !important;
+        white-space:nowrap !important;
+    }
+}
+</style>
+
+<style>
+/* تصحيح نهائي: كل أزرار الهيدر في مجموعة واحدة جهة اليسار */
+@media (min-width:901px) {
+    header {
+        position:relative !important;
+        display:block !important;
+        min-height:100px !important;
+        padding:7px 14px !important;
+    }
+    header > div:first-child {
+        width:calc(100% - 360px) !important;
+        margin-right:auto !important;
+    }
+    header #member-buttons {
+        position:absolute !important;
+        top:7px !important;
+        left:14px !important;
+        right:auto !important;
+        width:calc(100% - 390px) !important;
+        max-width:none !important;
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:flex-start !important;
+        gap:3px !important;
+        margin:0 !important;
+        overflow:visible !important;
+    }
+    header #member-buttons > div:first-child {
+        display:block !important;
+        width:auto !important;
+        max-width:100% !important;
+        height:auto !important;
+        min-height:20px !important;
+        white-space:normal !important;
+        overflow-wrap:anywhere !important;
+    }
+    header #member-buttons > div:nth-child(2),
+    header #member-buttons #source-row,
+    header #member-buttons #header-controls,
+    header #member-buttons #radar-buttons {
+        display:flex !important;
+        flex-direction:row !important;
+        align-items:center !important;
+        justify-content:flex-start !important;
+        flex-wrap:wrap !important;
+        gap:4px !important;
+        width:100% !important;
+        max-width:100% !important;
+        margin:0 !important;
+        padding:0 !important;
+        position:static !important;
+        overflow:visible !important;
+    }
+    header #member-buttons #header-controls { order:4; }
+    header #member-buttons #source-row { order:3; }
+    header #member-buttons > div:nth-child(2) button,
+    header #member-buttons #source-row button,
+    header #member-buttons #header-controls button {
+        flex:0 0 auto !important;
+        width:auto !important;
+        min-width:112px !important;
+        height:30px !important;
+        min-height:30px !important;
+        padding:5px 10px !important;
+        white-space:nowrap !important;
+        overflow:visible !important;
+    }
+    header #member-buttons #source-row > div { display:flex !important; flex-wrap:wrap !important; gap:4px !important; width:auto !important; }
+    header #member-buttons #source-row select { width:120px !important; min-width:120px !important; height:30px !important; min-height:30px !important; }
+}
+@media (max-width:900px) {
+    header { padding:5px 8px !important; }
+    header #member-buttons,
+    header #member-buttons #source-row,
+    header #member-buttons #header-controls { position:static !important; width:100% !important; max-width:100% !important; }
+    header #member-buttons #source-row,
+    header #member-buttons #header-controls { flex-wrap:wrap !important; }
+}
+</style>
+
+<style>
+/* تنظيم نهائي تجريبي: أقصى اليسار، أعمدة رأسية من ثلاثة أزرار */
+@media (min-width:901px) {
+    header {
+        position:relative !important;
+        min-height:190px !important;
+        padding-left:0 !important;
+    }
+    header #member-buttons {
+        left:0 !important;
+        right:auto !important;
+        top:0 !important;
+        width:430px !important;
+        max-width:430px !important;
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:flex-start !important;
+        gap:5px !important;
+        padding:0 !important;
+        margin:0 !important;
+    }
+    header #member-buttons > div:first-child {
+        width:100% !important;
+        min-height:20px !important;
+        padding:2px 6px !important;
+        box-sizing:border-box !important;
+    }
+    /* كل مجموعة أزرار: ثلاثة صفوف رأسية ثم العمود التالي */
+    header #member-buttons > div:nth-child(2),
+    header #member-buttons #source-row {
+        display:grid !important;
+        grid-template-rows:repeat(3,30px) !important;
+        grid-auto-flow:column !important;
+        grid-auto-columns:112px !important;
+        align-items:stretch !important;
+        justify-items:stretch !important;
+        gap:4px !important;
+        width:max-content !important;
+        max-width:100% !important;
+        min-height:98px !important;
+        margin:0 !important;
+        padding:0 !important;
+        position:static !important;
+        overflow:visible !important;
+    }
+    header #member-buttons > div:nth-child(2) button,
+    header #member-buttons #source-row button {
+        width:112px !important;
+        min-width:112px !important;
+        height:30px !important;
+        min-height:30px !important;
+        margin:0 !important;
+        padding:5px 7px !important;
+        font-size:.64rem !important;
+        white-space:nowrap !important;
+        overflow:visible !important;
+    }
+    /* عناصر المنسدلات أسفل مجموعة الأزرار وفي أقصى اليسار */
+    header #member-buttons #source-row > div,
+    header #member-buttons #source-row > label,
+    header #member-buttons #source-row > select {
+        width:112px !important;
+        min-width:112px !important;
+        min-height:30px !important;
+        margin:0 !important;
+    }
+    header #member-buttons #source-row > div { display:contents !important; }
+    header #member-buttons #source-row select {
+        height:30px !important;
+        padding:4px 5px !important;
+        font-size:.62rem !important;
+    }
+    header #member-buttons #source-row #today-count { margin:0 !important; }
+    header #header-controls {
+        position:absolute !important;
+        top:0 !important;
+        right:14px !important;
+        width:auto !important;
+    }
+}
+@media (max-width:900px) {
+    header { padding-left:0 !important; }
+    header #member-buttons {
+        position:static !important;
+        width:100% !important;
+        max-width:100% !important;
+    }
+    header #member-buttons > div:nth-child(2),
+    header #member-buttons #source-row {
+        display:flex !important;
+        flex-direction:row !important;
+        flex-wrap:wrap !important;
+        width:100% !important;
+        min-height:0 !important;
+        gap:3px !important;
+    }
+}
+</style>
 </head>
 <body>
 
@@ -653,7 +1376,7 @@ main { gap:22px; padding-top:24px; }
         </div>
     </section>
 </div>
-<div id="login-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:9999; display:flex; align-items:center; justify-content:center; none-direction:column; padding:20px;">
+<div id="login-screen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:var(--bg); z-index:9999; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:20px;">
     <div style="background:var(--panel); padding:40px; border-radius:15px; border:2px solid var(--gold); width:100%; max-width:400px; text-align:center;">
         <h2 style="color:var(--gold); margin-bottom:20px;">دخول العضوية 🔑</h2>
         <input type="email" id="login-email" placeholder="البريد الإلكتروني" style="margin-bottom:15px;">
@@ -733,7 +1456,7 @@ main { gap:22px; padding-top:24px; }
         <h2 style="margin:0; color:var(--accent);">RADAR_ENTERPRISE</h2>
         <div class="status-indicator">
             <div id="led-bulb" class="led-red"></div>
-            <span id="status-text" style="font-size:0.7rem; font-weight:bold; color:#f85149;">OFFLINE</span>
+            <span id="status-text" style="font-size:0.7rem; font-weight:bold; color:#d29922;">جارٍ الاتصال...</span>
         </div>
         <div class="sys-window">
         <div class="ticker" id="ticker-stream">INITIALIZING...</div>
@@ -745,9 +1468,9 @@ main { gap:22px; padding-top:24px; }
     </div>
 
     <div style="display:flex; gap:5px; flex-wrap:wrap;">
-        <button id="subscribe-button" onclick="signInWithGoogle()"
+        <button id="subscribe-button" onclick="handleSubscriptionAction()"
                 style="background:#d29922; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold;">
-            اشتراك ⭐
+            إنشاء حساب عبر Google ⭐
         </button>
 
         <button id="login-button" onclick="openLoginScreen()"
@@ -757,24 +1480,15 @@ main { gap:22px; padding-top:24px; }
 
         <button id="password-button" onclick="openPasswordSetup()"
                 style="display:none; background:#d29922; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold;">
-            تجديد كلمة المرور 🔐
+            تغيير كلمة المرور🔐
         </button>
 
         <button id="logout-button" onclick="handleLogout()"
                 style="display:none; background:#f85149; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold;">
-            EXITE🚪
+            خروج 🚪
         </button>
     </div>
-</div>
-<div id="header-controls"
-     style="width:100%; display:
-; align-items:center; gap:5px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
 
-    <div id="radar-buttons"
-     style="width:100%; display:flex; align-items:center; gap:5px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
-      </div>
-
-</div>
 <div id="source-row"
      style="position:absolute; left:0; bottom:8px; display:flex; align-items:center; gap:6px;">
     
@@ -783,23 +1497,36 @@ main { gap:22px; padding-top:24px; }
             style="display:none; background:#238636; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold; white-space:nowrap;">
         إدخال بيانات
     </button>
+<button id="my-cards-button" type="button" onclick="showMyCards()" style="display:none; background:#245f7c; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold; white-space:nowrap;">بطاقاتي</button>
+<div id="review-filter-wrap" style="display:none;align-items:center;gap:5px;flex-wrap:wrap;"><label for="review-status-filter" style="margin:0;color:var(--gold);font-size:.72rem;">حالة البطاقات:</label><select id="review-status-filter" onchange="loadReviewStatus(this.value)" style="width:150px;padding:5px 8px;margin:0;background:#fff;color:#243b53;border:1px solid var(--gold);border-radius:6px;font-size:.72rem;"><option value="pending_review">قيد المراجعة</option><option value="needs_update">تحتاج تعديل</option><option value="rejected">مرفوضة</option><option value="published">منشورة</option><option value="all">كل البطاقات</option></select><span id="review-queue-count" style="color:var(--gold);font-size:.72rem;font-weight:bold;"></span></div>
 <button id="nav-back"
             onclick="closeEntryForm()"
             style="display:none; background:#238636; color:white; border:none; padding:6px 14px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold; white-space:nowrap;"
             disabled>
-        BAKE
+        رجوع
     </button>
 <button onclick="switchToMode('today')" id="btn-mode-today"
         style="background:#238636; color:white; border:none; padding:4px 12px; border-radius:6px; font-size:0.7rem; cursor:pointer; font-weight:bold; white-space:nowrap; margin-top:5px;">
     <div id="today-count" style="font-size:0.75rem; color:var(--gold); margin-top:5px;">عمليات اليوم: 0</div>
 </button>
 <label style="margin:0; color:var(--gold);">المصدر:</label>
-    <select id="data-source-select" onchange="
-(this.value)"
+    <select id="data-source-select" onchange="toggleDataSource(this.value)"
             style="width:140px; padding:4px 8px; margin:0; background:#d1d5db; color:#991b1b; border:1px solid var(--gold); border-radius:6px; font-size:0.75rem;">
         <option value="supabase" selected>Core Engine</option>
     </select>
     </div>
+
+<div id="header-controls"
+     style="width:100%; display:flex; align-items:center; gap:5px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
+
+    <div id="radar-buttons"
+     style="width:100%; display:flex; align-items:center; gap:5px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
+      </div>
+
+</div>
+</div>
+
+
 </div>
 </header>
 <main id="main-content-area">
@@ -904,12 +1631,20 @@ main { gap:22px; padding-top:24px; }
         </div>
     </aside>
     <section class="display-area" id="main-view">
-        <div class="loading">// من فضلك الضغط على زر ALL لعرض بطاقات الفرص</div>
+        <div class="loading">// من فضلك الضغط على زر ALLاو مسح الشروط لعرض بطاقات الفرص</div>
     </section>
 </main>
 
-<section id="entry-section" style="display:none; max-width:800px; margin:20px auto; padding:30px; background:var(--panel); border:2px solid var(--accent); border-radius:15px;">
-    <h2 style="color:var(--gold); border-bottom:1px solid var(--accent); padding-bottom:10px; margin-bottom:25px;">? إضافة سجل جديد</h2>
+<section id="entry-section" class="entry-section-polished" style="display:none; max-width:800px; margin:20px auto; padding:30px; background:var(--panel); border:2px solid var(--accent); border-radius:15px;">
+    <div class="entry-titlebar">
+        <div>
+            <span class="entry-kicker">RADAR ENTERPRISE</span>
+            <h2>إضافة فرصة جديدة</h2>
+            <p>أدخل بيانات الفرصة بدقة ثم احفظها لإرسالها إلى المراجعة.</p>
+        </div>
+        <span class="entry-title-icon" aria-hidden="true">＋</span>
+    </div>
+    <div style="margin:0 0 18px;padding:10px 12px;border:1px solid rgba(228,182,77,.45);border-radius:9px;background:rgba(228,182,77,.10);color:#fff3cd;line-height:1.7;">بعد الحفظ ستذهب البطاقة إلى المراجعة. لن تظهر للزوار إلا بعد اعتمادها.</div>
     <div style="margin:-12px 0 18px; padding:10px 12px; border:1px solid rgba(88,166,255,.35); border-radius:9px; background:rgba(88,166,255,.08); color:#dbeafe; line-height:1.7;">الأرقام التالية درجات تقديرية وليست مبالغ أو أعداداً: الدرجة الأعلى في السوق والنمو إيجابية، بينما الدرجة الأعلى في ضغط المنافسة سلبية.</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
         <div>
@@ -1158,7 +1893,10 @@ main { gap:22px; padding-top:24px; }
 </div>
 
     </div>
-    <button onclick="saveToSupabase()" class="execute-btn" style="margin-top:30px; background:var(--green); color:white;">save</button>
+    <div class="entry-form-actions">
+        <button type="button" class="entry-save-btn" onclick="saveToSupabase()">حفظ البطاقة</button>
+        <button type="button" class="entry-cancel-btn" onclick="closeEntryForm()">إلغاء والعودة</button>
+    </div>
 </section>
 
 <script>
@@ -1236,10 +1974,10 @@ function updateStatusToOnline() {
     const bulb = document.getElementById('led-bulb');
     const text = document.getElementById('status-text');
     bulb.className = 'led-green';
-    text.innerText = 'SYSTEM_ONLINE';
+    text.innerText = 'متصل بالنظام';
     text.style.color = '#238636';
 }
-function updateStatusToOffline(msg='SYSTEM_OFFLINE') {
+function updateStatusToOffline(msg='غير متصل') {
     const bulb = document.getElementById('led-bulb');
     const text = document.getElementById('status-text');
     bulb.className = 'led-red';
@@ -1249,6 +1987,10 @@ function updateStatusToOffline(msg='SYSTEM_OFFLINE') {
 
 // --- فتح/غلق نموذج الإدخال ---
 function openEntryForm() {
+    if (!window.isMember) {
+        alert('هذه الخاصية متاحة للمشترك الفعّال فقط.');
+        return;
+    }
     document.getElementById('main-content-area').style.display = 'none';
     document.getElementById('entry-section').style.display = 'block';
 document.getElementById('nav-back').style.display = 'block';
@@ -1275,8 +2017,16 @@ async function saveToSupabase() {
         alert('هذه نسخة معاينة فقط؛ لا يمكن حفظ التغييرات أو حذف البيانات منها.');
         return;
     }
+    if (!window.isMember) {
+        alert('لا يمكن حفظ البطاقة إلا بحساب مشترك فعّال.');
+        return;
+    }
     // 🔴 أضف قبل payload مباشرة
-const { data: userData } = await _supabase.auth.getUser();
+const { data: userData, error: userError } = await _supabase.auth.getUser();
+    if (userError || !userData?.user?.id) {
+        alert('يجب تسجيل الدخول بحساب صالح قبل الحفظ.');
+        return;
+    }
 
 const payload = {
     Industry: document.getElementById('in-industry').value,
@@ -1297,6 +2047,7 @@ Growth_2: document.getElementById('in-growth-2').value,
     Growth_Reason: document.getElementById('in-growth-reason').value,
     Growth_Continuity_Reason: document.getElementById('in-growth-continuity-reason').value,
     SourceURL: document.getElementById('in-url').value,
+    status: document.getElementById('in-visibility').value === 'private' ? 'draft' : 'pending_review',
 visibility: document.getElementById('in-visibility').value,
 
     created_at: new Date(),
@@ -1425,13 +2176,10 @@ async function fetchSupabaseBatch(
 
     if (ownerId) {
         query = query.or(
-            `visibility.eq.public,user_id.eq.${ownerId}`
+            `and(visibility.eq.public,status.eq.published),user_id.eq.${ownerId}`
         );
     } else {
-        query = query.eq(
-            'visibility',
-            'public'
-        );
+        query = query.eq('visibility', 'public').eq('status', 'published');
     }
 
     const { data, error } = await query
@@ -1494,7 +2242,7 @@ async function toggleDataSource(source) {
     document.getElementById('nav-entry').style.display =
     (source === 'supabase' && window.isMember) ? 'block' : 'none';
 
-    updateStatusToOffline('CONNECTING...');
+    updateStatusToOffline('جارٍ الاتصال...');
 
     if (cache[source]) {
     db = cache[source];
@@ -1516,7 +2264,7 @@ async function toggleDataSource(source) {
             const firstBatch = await fetchSupabaseBatch(
                 offset,
                 batchSize,
-                window.currentUserId || null
+                (window.isMember ? window.currentUserId : null)
             );
             db = cache.supabase = firstBatch.filter(i => i && i.Niche);
             offset += firstBatch.length;
@@ -1541,11 +2289,11 @@ async function toggleDataSource(source) {
                 })
                 .catch(err => {
                     console.error("Google Fail:", err);
-                    updateStatusToOffline('GOOGLE_FAIL');
+                    updateStatusToOffline('تعذر تحميل المصدر');
                 });
         }
     } catch (err) {
-        updateStatusToOffline('LOAD_FAIL');
+        updateStatusToOffline('تعذر تحميل البيانات');
     }
 }
 
@@ -1584,7 +2332,7 @@ async function loadNextSupabasePage() {
         const batch = await fetchSupabaseBatch(
             offset,
             batchSize,
-            window.currentUserId || null
+                (window.isMember ? window.currentUserId : null)
         );
         const validItems = batch.filter(item => item && item.Niche);
         db.push(...validItems);
@@ -1877,6 +2625,32 @@ function metricExplanationMarkup(item) {
     </section>`;
 }
 
+function reviewStatusMarkup(item) {
+    const status = item.status || (item.visibility === 'public' ? 'published' : 'draft');
+    const labels = { published:'منشورة', pending_review:'بانتظار المراجعة', rejected:'مرفوضة', needs_update:'تحتاج تعديل', draft:'مسودة' };
+    return `<span class="review-status ${escapeHTML(status)}">حالة البطاقة: ${escapeHTML(labels[status] || status)}</span>`;
+}
+async function reviewItem(id, nextStatus) {
+    if (!window.isModerator) return;
+    const note = nextStatus === 'needs_update' || nextStatus === 'rejected' ? (prompt('اكتب ملاحظة المراجعة (اختياري):') || '') : '';
+    const { error } = await _supabase.rpc('review_transaction', { p_transaction_id: Number(id), p_status: nextStatus, p_note: note });
+    if (error) { alert('تعذر تحديث حالة البطاقة: ' + error.message); return; }
+    alert(nextStatus === 'published' ? 'تم اعتماد البطاقة ونشرها.' : 'تم إرجاع البطاقة للمراجعة.');
+    cache.supabase = null; await toggleDataSource('supabase');
+}
+
+async function loadReviewStatus(status = 'pending_review') {
+    if (!window.isModerator) return;
+    updateStatusToOffline('LOADING_STATUS...');
+    const { data, error } = await _supabase.rpc('get_moderator_transactions', { p_status: status });
+    if (error) { alert('تعذر تحميل البطاقات: ' + error.message); updateStatusToOffline('STATUS_LOAD_FAIL'); return; }
+    const rows = (data || []).filter(item => item && item.Niche);
+    db = rows; fullDataStore = rows; renderIndex = 0; smartModeActive = false;
+    render(); updateStatusToOnline();
+    const count = document.getElementById('review-queue-count');
+    if (count) count.textContent = `(${rows.length})`;
+}
+
 function render() {
     const view = document.getElementById('main-view');
 
@@ -1933,6 +2707,7 @@ function render() {
                     
                     <br>
                     <small style="color:var(--gold); font-weight:bold;">${escapeHTML(item.Month || '')}</small>
+                    ${reviewStatusMarkup(item)}
                 </div>
             </div>
 <h2 style="font-size:2rem; margin:15px 0;">
@@ -1963,7 +2738,7 @@ function render() {
     إرسال اهتمام مبدئي
 </button>
 
-            <div style="display:flex; gap:8px; margin-top:15px; width:100%;">
+            <div class="radar-card-actions" style="display:flex; gap:8px; margin-top:15px; width:100%;">
 	    <button onclick="showAnalysis('${analysisPayload}')"
 	            style="flex:2; background:var(--green); color:#991b1b; border:none; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
 	        🔍 فحص المؤشرات
@@ -1978,15 +2753,16 @@ function render() {
                 style="flex:2; background:#3155a6; color:#fff; border:1px solid #6885ce; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
             ✦ تحليل تجريبي بـ Gemini
         </button>
-        <button onclick="editItem(${item.id || item.ID})"
-                style="flex:1; background:#21262d; color:#b197fc; border:1px solid #30363d; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
-            ✏️ تعديل
-        </button>
-
-        <button onclick="deleteItem('${item.id}')"
-                style="flex:1; background:#21262d; color:#f85149; border:1px solid #30363d; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
-            🗑️ حذف
-        </button>
+        ${String(item.user_id) === String(window.currentUserId) ? `
+            <button type="button" onclick="editItem(${Number(item.id || item.ID)})"
+                    style="flex:1; background:#21262d; color:#b197fc; border:1px solid #30363d; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
+                ✏️ تعديل
+            </button>
+            <button type="button" onclick="deleteItem(${Number(item.id || item.ID)})"
+                    style="flex:1; background:#21262d; color:#f85149; border:1px solid #30363d; padding:10px; border-radius:8px; cursor:pointer; font-weight:bold; font-family:'Cairo';">
+                🗑️ حذف
+            </button>
+        ` : ''}
         ` : ''}
 </div>
 
@@ -2026,6 +2802,7 @@ ${
         `
         : ''
 }
+${window.isModerator && (item.status || 'pending_review') === 'pending_review' ? `<div class="moderation-actions"><button type="button" class="approve-btn" onclick="reviewItem(${Number(item.id)}, 'published')">اعتماد ونشر</button><button type="button" class="reject-btn" onclick="reviewItem(${Number(item.id)}, 'needs_update')">إرجاع للتعديل</button></div>` : ''}
 <div style="display:flex;
             justify-content:right;
             align-items:center;
@@ -2092,12 +2869,13 @@ function updateTickerWithNew() {
 function switchToMode(mode) {
     const btnAll = document.getElementById('btn-mode-all');
     const btnToday = document.getElementById('btn-mode-today');
+    if (!btnToday) return;
     smartModeActive = false;
 
     if(mode==='today'){
         btnToday.style.background = 'var(--gold)';
 btnToday.style.color = '#d1d5db';
-        btnAll.style.background='#161b22'; btnAll.style.color='#888';
+        if (btnAll) { btnAll.style.background='#161b22'; btnAll.style.color='#888'; }
 
         const todayISO = new Date().toISOString().split('T')[0];
 
@@ -2114,8 +2892,8 @@ btnToday.style.color = '#d1d5db';
         render();
     } else {
 
-    btnAll.style.background = 'var(--gold)';
-    btnAll.style.color = '#d1d5db';
+    if (btnAll) { btnAll.style.background = 'var(--gold)';
+    btnAll.style.color = '#d1d5db'; }
 
     btnToday.style.background = '#161b22';
     btnToday.style.color = '#888';
@@ -2305,6 +3083,21 @@ async function signInWithGoogle() {
         alert('تعذر التسجيل عبر Google: ' + error.message);
     }
 }
+async function handleSubscriptionAction() {
+    const { data: { session } } = await _supabase.auth.getSession();
+
+    if (!session) {
+        await signInWithGoogle();
+        return;
+    }
+
+    if (window.isMember) {
+        alert('عضويتك فعالة بالفعل.');
+        return;
+    }
+
+    alert('حسابك مسجل، لكنه غير مشترك حاليًا. تواصل مع إدارة النظام لتفعيل الاشتراك لهذا الحساب.');
+}
 async function openSharedCard(shareToken) {
     const { data, error } = await _supabase.rpc(
         'get_shared_transaction',
@@ -2378,6 +3171,11 @@ async function checkUserOnLoad() {
     const { data: { session } } = await _supabase.auth.getSession();
     window.currentUserId = 
            session?.user?.id || null;
+    window.isModerator = false;
+    if (session) {
+        const { data: moderatorFlag } = await _supabase.rpc('is_current_user_moderator');
+        window.isModerator = moderatorFlag === true;
+    }
 
     // السماح للجميع برؤية الرادار
     document.getElementById('login-screen').style.display = 'none';
@@ -2404,19 +3202,27 @@ async function checkUserOnLoad() {
     const loginButton = document.getElementById('login-button');
     const logoutButton = document.getElementById('logout-button');
     const entryButton = document.getElementById('nav-entry');
+    const myCardsButton = document.getElementById('my-cards-button');
     const passwordButton = document.getElementById('password-button');
     const subscribeButton = document.getElementById('subscribe-button');
     const badge = document.getElementById('user-email-badge');
 
     if (session) {
         if (loginButton) loginButton.style.display = 'none';
-        if (subscribeButton) subscribeButton.style.display = 'none';
+        if (subscribeButton) {
+            subscribeButton.style.display = window.isMember ? 'none' : 'block';
+            subscribeButton.innerText = 'الاشتراك الآن ⭐';
+        }
         if (logoutButton) logoutButton.style.display = 'block';
         if (passwordButton) passwordButton.style.display = 'block';
-        if (badge) { badge.innerText = '👤 ' + session.user.email; badge.style.display = 'block'; }
+        if (badge) {
+            badge.innerText = '👤 ' + session.user.email + (window.isMember ? ' — مشترك فعّال' : ' — غير مشترك');
+            badge.style.display = 'block';
+        }
     } else {
         if (loginButton) loginButton.style.display = 'block';
         if (subscribeButton) subscribeButton.style.display = 'block';
+        if (subscribeButton) subscribeButton.innerText = 'إنشاء حساب عبر Google ⭐';
         if (logoutButton) logoutButton.style.display = 'none';
         if (passwordButton) passwordButton.style.display = 'none';
         if (badge) badge.style.display = 'none';
@@ -2426,6 +3232,13 @@ async function checkUserOnLoad() {
     if (entryButton) {
         entryButton.style.display = window.isMember ? 'block' : 'none';
     }
+    if (myCardsButton) {
+        myCardsButton.style.display = window.isMember ? 'block' : 'none';
+        myCardsButton.style.background = '#245f7c';
+        myCardsButton.style.color = 'white';
+    }
+    const reviewFilterWrap = document.getElementById('review-filter-wrap');
+    if (reviewFilterWrap) reviewFilterWrap.style.display = window.isModerator ? 'flex' : 'none';
 
     const sourceSelect = document.getElementById('data-source-select');
     if (sourceSelect) sourceSelect.value = 'supabase';
@@ -2445,6 +3258,7 @@ loadMembersList();
 
 }
 async function loadMembersList() {
+    if (!window.isModerator) return;
     const box = document.getElementById('members-box');
     const list = document.getElementById('members-list');
     if (!box || !list) return;
@@ -2466,6 +3280,21 @@ async function loadMembersList() {
     });
 
     box.style.display = (data && data.length) ? 'block' : 'none';
+}
+
+function showMyCards() {
+    if (!window.currentUserId || !window.isMember) {
+        alert('بطاقاتي متاحة للمشترك الفعّال بعد تسجيل الدخول.');
+        return;
+    }
+    smartModeActive = false;
+    fullDataStore = db.filter(item => String(item.user_id) === String(window.currentUserId));
+    renderIndex = 0;
+    const view = document.getElementById('main-view');
+    view.innerHTML = '';
+    render();
+    const button = document.getElementById('my-cards-button');
+    if (button) { button.style.background = 'var(--gold)'; button.style.color = '#24364a'; }
 }
 
 function filterByMember(userId) {
@@ -2800,6 +3629,11 @@ function checkOpportunityFeedEnd() {
 
 // --- 1. دالة الحذف المباشر (الشغالة) ---
 async function deleteItem(id) {
+    const deleteTarget = (db || []).find(item => String(item.id || item.ID) === String(id));
+    if (!window.isModerator && String(deleteTarget?.user_id) !== String(window.currentUserId)) {
+        alert('لا يمكنك حذف بطاقة لا تملكها.');
+        return;
+    }
     if (window.METRIC_EXPLANATION_PREVIEW) {
         alert('هذه نسخة معاينة فقط؛ لا يمكن حفظ التغييرات أو حذف البيانات منها.');
         return;
@@ -2849,6 +3683,11 @@ async function deleteItem(id) {
 let editingItemId = null;
 
 function editItem(id) {
+    const editTarget = (db || []).find(item => String(item.id || item.ID) === String(id));
+    if (!window.isModerator && String(editTarget?.user_id) !== String(window.currentUserId)) {
+        alert('لا يمكنك تعديل بطاقة لا تملكها.');
+        return;
+    }
     const numericId = parseInt(id, 10);
     const dataStore = (typeof db !== 'undefined' && db.length > 0) ? db : (typeof fullDataStore !== 'undefined' ? fullDataStore : []);
     const currentItem = dataStore.find(item => (item.id || item.ID) == numericId);
@@ -2892,60 +3731,8 @@ setVal('in-url', currentItem.SourceURL);
 }
 
 async function saveItem(event) {
-    if (window.METRIC_EXPLANATION_PREVIEW) {
-        alert('هذه نسخة معاينة فقط؛ لا يمكن حفظ التغييرات أو حذف البيانات منها.');
-        return;
-    }
     if (event && event.preventDefault) event.preventDefault();
-
-    try {
-        const { data: userData } = await _supabase.auth.getUser();
-        const userId = userData?.user?.id || null;
-
-        const getVal = (elemId) => {
-            const el = document.getElementById(elemId);
-            return el ? el.value : '';
-        };
-
-        const payload = {
-            Industry: getVal('in-industry'),
-            Niche: getVal('in-niche'),
-            Month: getVal('in-month'),
-            Description: getVal('in-desc'),
-            "Market Size": getVal('in-market'),
-            Competition: getVal('in-comp'),
-            "Growth Potential": getVal('in-growth'),
-            SourceURL: getVal('in-url'),
-            user_id: userId
-        };
-
-        let result;
-
-        if (editingItemId) {
-            result = await _supabase
-                .from('transactions')
-                .update(payload)
-                .eq('id', editingItemId);
-        } else {
-            payload.created_at = new Date().toISOString();
-            result = await _supabase
-                .from('transactions')
-                .insert([payload]);
-        }
-
-        if (result.error) throw result.error;
-
-        alert(editingItemId ? "تم تعديل البيانات بنجاح! ✏️" : "تم الحفظ بنجاح! 💾");
-
-        editingItemId = null;
-        if (typeof cache !== 'undefined') cache.supabase = null;
-        if (typeof closeEntryForm === 'function') closeEntryForm();
-        if (typeof render === 'function') render();
-        else if (typeof backToSystem === 'function') backToSystem();
-
-    } catch (err) {
-        alert("فشل الحفظ: " + err.message);
-    }
+    return saveToSupabase();
 }
 	function closePasswordSetup() {
     document.getElementById('password-setup-modal').style.display = 'none';
